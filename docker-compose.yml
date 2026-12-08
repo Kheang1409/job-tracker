@@ -1,13 +1,73 @@
 x-kafka-environment: &kafka-environment
-  KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:?Set KAFKA_BOOTSTRAP_SERVERS in .env}
-  KAFKA_USERNAME: ${KAFKA_USERNAME:?Set KAFKA_USERNAME in .env}
-  KAFKA_PASSWORD: ${KAFKA_PASSWORD:?Set KAFKA_PASSWORD in .env}
-  KAFKA_SECURITY_PROTOCOL: ${KAFKA_SECURITY_PROTOCOL:-SaslSsl}
+  KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS:-kafka:9092}
+  KAFKA_USERNAME: ${KAFKA_USERNAME:-}
+  KAFKA_PASSWORD: ${KAFKA_PASSWORD:-}
+  KAFKA_SECURITY_PROTOCOL: ${KAFKA_SECURITY_PROTOCOL:-Plaintext}
   KAFKA_SASL_MECHANISM: ${KAFKA_SASL_MECHANISM:-Plain}
   KAFKA_SSL_CA_LOCATION: ${KAFKA_SSL_CA_LOCATION:-/run/secrets/ca.pem}
   KAFKA_EMAIL_TOPIC: ${KAFKA_EMAIL_TOPIC:-email-notifications}
 
 services:
+  mongodb:
+    image: mongo:7
+    restart: unless-stopped
+    command: ["--replSet", "rs0", "--bind_ip_all", "--quiet"]
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks: [job-tracker]
+
+  mongodb-init:
+    image: mongo:7
+    restart: "no"
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && mongosh --host mongodb --eval 'rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]})'"]
+    networks: [job-tracker]
+
+  zookeeper:
+    image: confluentinc/cp-zookeeper:7.5.0
+    restart: unless-stopped
+    environment:
+      ZOOKEEPER_CLIENT_PORT: 2181
+      ZOOKEEPER_TICK_TIME: 2000
+    healthcheck:
+      test: ["CMD", "nc", "-z", "localhost", "2181"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks: [job-tracker]
+
+  kafka:
+    image: confluentinc/cp-kafka:7.5.0
+    restart: unless-stopped
+    depends_on:
+      zookeeper:
+        condition: service_healthy
+    environment:
+      KAFKA_BROKER_ID: 1
+      KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+      KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+    healthcheck:
+      test: ["CMD-SHELL", "/etc/confluent/docker/healthcheck"]
+      interval: 10s
+      timeout: 10s
+      retries: 10
+      start_period: 20s
+    networks: [job-tracker]
+
   redis:
     image: redis:7-alpine
     restart: unless-stopped
@@ -30,7 +90,7 @@ services:
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
       <<: *kafka-environment
-      CONNECTION_STRINGS: ${CONNECTION_STRINGS:?Set CONNECTION_STRINGS in .env}
+      CONNECTION_STRINGS: ${CONNECTION_STRINGS:-mongodb://mongodb:27017/?replicaSet=rs0}
       ConnectionStrings__Redis: "redis:6379"
       MONGODB_DATABASE_NAME: ${MONGODB_DATABASE_NAME:-JobTrackerDb}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
@@ -53,6 +113,10 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      mongodb-init:
+        condition: service_completed_successfully
     networks: [job-tracker]
 
   job-application-service:
@@ -62,7 +126,7 @@ services:
       dockerfile: JobApplicationService/Dockerfile
     environment:
       ASPNETCORE_HTTP_PORTS: 8080
-      CONNECTION_STRINGS: ${CONNECTION_STRINGS:?Set CONNECTION_STRINGS in .env}
+      CONNECTION_STRINGS: ${CONNECTION_STRINGS:-mongodb://mongodb:27017/?replicaSet=rs0}
       ConnectionStrings__Redis: "redis:6379"
       MONGODB_DATABASE_NAME: ${JOB_APPLICATION_MONGODB_DATABASE_NAME:-JobTrackerApplicationsDb}
       JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
@@ -81,6 +145,10 @@ services:
     depends_on:
       redis:
         condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      mongodb-init:
+        condition: service_completed_successfully
     networks: [job-tracker]
 
   api-gateway:
@@ -118,6 +186,9 @@ services:
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
     volumes:
       - ./certs/ca.pem:/run/secrets/ca.pem:ro
+    depends_on:
+      kafka:
+        condition: service_healthy
     networks: [job-tracker]
 
   frontend:
@@ -138,3 +209,4 @@ networks:
 
 volumes:
   redis-data:
+  mongo-data:

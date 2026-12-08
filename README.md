@@ -55,32 +55,65 @@ job-tracker/
 - .NET 10 SDK
 - Node.js 20+ / npm
 - Docker & Docker Compose
-- MongoDB (via Docker)
-- Kafka (via Docker)
 
 ### Configuration
 
 ```bash
-# Copy example environment and fill in real credentials
+# Copy example environment and fill in required credentials
 cp example.env .env
-# Edit .env with MongoDB, JWT, Kafka, SMTP values
+# Edit .env: at minimum set JWT_SECRET_KEY and SMTP credentials
+# MongoDB & Kafka are pre-configured for local Docker Compose
 ```
 
 Required `.env` variables:
-- `MONGODB_CONNECTION_STRING`
-- `JWT_SECRET_KEY` (min 32 chars)
-- `KAFKA_BOOTSTRAP_SERVERS`
-- `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`
-- `OUTBOX_ENCRYPTION_KEY` (min 32 chars, production)
+- `JWT_SECRET_KEY` (min 32 chars) — **required**
+- `OUTBOX_ENCRYPTION_KEY` (min 32 chars, production) — optional, falls back to JWT_SECRET_KEY
+- `SMTP_SERVER`, `SMTP_PORT`, `SMTP_SENDER_EMAIL`, `SMTP_SENDER_PASSWORD` — required for email delivery
 
-### Run with Docker
+Optional overrides (defaults work for local Docker):
+- `CONNECTION_STRINGS` — MongoDB URI (default: `mongodb://mongodb:27017/?replicaSet=rs0`)
+- `KAFKA_BOOTSTRAP_SERVERS` — Kafka broker (default: `kafka:9092`)
+- `KAFKA_SECURITY_PROTOCOL` — `Plaintext` (local) or `SaslSsl` (cloud)
+
+### Run with Docker (All-in-One)
 
 ```bash
 docker compose up --build
 ```
 
+This starts: MongoDB (replica set), Kafka + Zookeeper, Redis, UserService, JobApplicationService, EmailService, ApiGateway, Frontend.
+
 Frontend: `http://localhost:4200`  
-API Gateway: `http://localhost:8000`
+API Gateway: `http://localhost:8000` (internal only; frontend proxies `/api/*`)
+
+### Run Locally (Development)
+
+**Backend (with Docker for infrastructure only):**
+```bash
+# Start MongoDB, Kafka, Redis only
+docker compose up -d mongodb mongodb-init zookeeper kafka redis
+
+cd backend
+dotnet restore
+dotnet build
+# Run each service from its folder (e.g., dotnet run --project UserService)
+```
+
+**Frontend:**
+```bash
+cd frontend
+npm install
+npm start
+# Runs on http://localhost:4200 (proxies /api/* to backend)
+```
+
+**Extension:**
+```bash
+cd extension
+npm install
+npm run build
+# Load dist/ folder in Chrome (Developer mode)
+```
 
 ### Run Locally (Development)
 
