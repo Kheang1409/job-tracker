@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="JobHunter.EmailService/JobHunter.EmailService.csproj" />
+  <Project Path="JobHunter.SharedKernel/JobHunter.SharedKernel.csproj" />
+  <Project Path="JobHunter.UserService/JobHunter.UserService.csproj" />
+</Solution>
