@@ -1,0 +1,104 @@
+:host {
+  display: block;
+}
+
+.dashboard-shell {
+  min-height: calc(100vh - 65px);
+  background:
+    radial-gradient(circle at 90% 0%, rgba(129, 140, 248, .16), transparent 28rem),
+    #f7f8fc;
+}
+
+.hero-panel {
+  background: linear-gradient(115deg, #172554 0%, #3730a3 52%, #6366f1 100%);
+  box-shadow: 0 22px 45px rgba(49, 46, 129, .2);
+}
+
+.stat-icon {
+  display: grid;
+  width: 2.25rem;
+  height: 2.25rem;
+  place-items: center;
+  border-radius: .75rem;
+  font-size: .9rem;
+  font-weight: 800;
+}
+
+.application-row {
+  transition: transform .2s ease, box-shadow .2s ease, background-color .2s ease;
+}
+
+.application-row:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(15, 23, 42, .05);
+}
+
+.modal-panel {
+  max-height: calc(100vh - 2rem);
+  overflow-y: auto;
+}
+
+.chart-area {
+  position: relative;
+  display: flex;
+  height: 12rem;
+  align-items: flex-end;
+  justify-content: space-around;
+  gap: 1rem;
+  padding: 1rem .5rem 1.75rem;
+}
+
+.chart-column {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 100%;
+  min-width: 2rem;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: .45rem;
+}
+
+.chart-bar {
+  width: min(2.5rem, 70%);
+  min-height: .35rem;
+  border-radius: .55rem .55rem .25rem .25rem;
+  background: linear-gradient(180deg, #818cf8, #4f46e5);
+  box-shadow: 0 5px 12px rgba(79, 70, 229, .2);
+  transition: height .4s ease;
+}
+
+.chart-value, .chart-label {
+  font-size: .7rem;
+  font-weight: 700;
+  color: #94a3b8;
+}
+
+.chart-value {
+  color: #4f46e5;
+}
+
+.chart-gridline {
+  position: absolute;
+  right: 0;
+  left: 0;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.chart-gridline-top { top: 1rem; }
+.chart-gridline-middle { top: 50%; }
+.chart-gridline-bottom { bottom: 1.75rem; }
+
+.status-dot {
+  width: .5rem;
+  height: .5rem;
+  border-radius: 999px;
+}
+
+.bar-saved { background-color: #94a3b8; }
+.bar-applied { background-color: #6366f1; }
+.bar-interview { background-color: #10b981; }
+.bar-offer { background-color: #f59e0b; }
+.bar-rejected { background-color: #f43f5e; }

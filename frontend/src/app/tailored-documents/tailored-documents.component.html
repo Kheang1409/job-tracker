@@ -1,0 +1,304 @@
+<div class="tailored-documents-container">
+  <header class="page-header">
+    <div class="header-content">
+      <h1>Tailored Documents</h1>
+      <p class="page-subtitle">Generate and review AI-tailored resumes and cover letters for your applications</p>
+    </div>
+  </header>
+
+  @if (error) {
+    <div class="alert alert-error" role="alert">
+      {{ error }}
+      <button type="button" class="alert-close" (click)="error = null" aria-label="Dismiss error">×</button>
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success" role="alert">
+      {{ successMessage }}
+      <button type="button" class="alert-close" (click)="successMessage = null" aria-label="Dismiss message">×</button>
+    </div>
+  }
+
+  @if (!masterProfile) {
+    <div class="empty-state-card">
+      <div class="empty-icon">📄</div>
+      <h2>Master Profile Required</h2>
+      <p>You need to create and approve a Master Profile before generating tailored documents.</p>
+      <a routerLink="/master-profile" class="btn btn-primary">Create Master Profile</a>
+    </div>
+  } @else if (!masterProfile.approvedData) {
+    <div class="empty-state-card">
+      <div class="empty-icon">⏳</div>
+      <h2>Profile Pending Approval</h2>
+      <p>Your Master Profile is currently under review. Please wait for approval before generating documents.</p>
+      <a routerLink="/master-profile" class="btn btn-secondary">Check Profile Status</a>
+    </div>
+  } @else {
+    <!-- Generation Progress -->
+    @if (generationProgress) {
+      <div class="progress-banner" role="status" aria-live="polite">
+        <div class="progress-info">
+          <div class="progress-header">
+            <span class="progress-title">Generating {{ generationProgress.status === 'Generating' ? 'document' : generationProgress.status.toLowerCase() }}...</span>
+            <span class="progress-percent">{{ getProgressPercent() }}%</span>
+          </div>
+          <div class="progress-bar-container">
+            <div class="progress-bar" [style.width.%]="getProgressPercent()"></div>
+          </div>
+          <div class="progress-step">{{ getProgressStep() }}</div>
+        </div>
+      </div>
+    }
+
+    <!-- Applications with Documents -->
+    <section class="applications-section" aria-labelledby="apps-heading">
+      <h2 id="apps-heading">Your Applications</h2>
+      @if (jobApplications.length === 0) {
+        <div class="empty-state-card">
+          <div class="empty-icon">📋</div>
+          <h2>No Applications Yet</h2>
+          <p>Add job applications to start generating tailored documents.</p>
+          <a routerLink="/job-applications/new" class="btn btn-primary">Add Application</a>
+        </div>
+      } @else {
+        <div class="applications-list">
+          @for (app of jobApplications; track trackById($index, app)) {
+            <article class="application-card">
+              <div class="app-header">
+                <div class="app-info">
+                  <h3>{{ app.company }}</h3>
+                  <span class="app-role">{{ app.role }}</span>
+                </div>
+                <span class="app-status" [class]="'status-' + app.status.toLowerCase()">{{ app.status }}</span>
+              </div>
+
+              <div class="app-documents">
+                @if (getDocumentsForApp(app.id).length === 0) {
+                  <p class="no-docs">No tailored documents yet</p>
+                } @else {
+                  <div class="doc-badges">
+                    @for (doc of getDocumentsForApp(app.id); track doc.id) {
+                      <span class="doc-badge" [class]="'doc-' + doc.documentType" [class.ready]="doc.status === 'Ready'">
+                        {{ doc.documentType === 'resume' ? '📄' : '✉️' }} {{ doc.documentType }}
+                        <span class="doc-status" [class]="getStatusBadgeClass(doc.status)">{{ getStatusLabel(doc.status) }}</span>
+                      </span>
+                    }
+                  </div>
+                }
+              </div>
+
+              <div class="app-actions">
+                <button type="button" class="btn btn-primary btn-sm" (click)="openGenerationModal(app, 'resume')" [disabled]="generating">
+                  Generate Resume
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="openGenerationModal(app, 'cover-letter')" [disabled]="generating">
+                  Generate Cover Letter
+                </button>
+                <button type="button" class="btn btn-secondary btn-sm" (click)="selectedApplication = app; loadDocuments()">
+                  View All
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+
+    <!-- Selected Application Documents Detail -->
+    @if (selectedApplication && documents.length > 0) {
+      <section class="documents-detail-section" aria-labelledby="docs-heading">
+        <div class="section-header">
+          <h2 id="docs-heading">Documents for {{ selectedApplication.company }} - {{ selectedApplication.role }}</h2>
+          <button type="button" class="btn btn-secondary btn-sm" (click)="selectedApplication = null">Back to Applications</button>
+        </div>
+
+        <div class="document-tabs" role="tablist">
+          <button role="tab" [class.active]="activeTab === 'resume'" (click)="activeTab = 'resume'">📄 Resumes</button>
+          <button role="tab" [class.active]="activeTab === 'cover-letter'" (click)="activeTab = 'cover-letter'">✉️ Cover Letters</button>
+        </div>
+
+        <div class="documents-grid" role="tabpanel">
+          @for (doc of getFilteredDocuments(); track doc.id) {
+            <article class="document-card" [class.selected]="selectedDocument?.id === doc.id">
+              <div class="doc-header">
+                <h4>{{ doc.documentType === 'resume' ? 'Resume' : 'Cover Letter' }}</h4>
+                <span class="doc-status-badge" [class]="getStatusBadgeClass(doc.status)">{{ getStatusLabel(doc.status) }}</span>
+              </div>
+
+              <div class="doc-meta">
+                <span>Created: {{ formatDate(doc.createdAt) }}</span>
+                @if (doc.generatedAt) {
+                  <span>Generated: {{ formatDate(doc.generatedAt) }}</span>
+                }
+              </div>
+
+              @if (doc.status === 'Generating') {
+                <div class="doc-generation-progress">
+                  <div class="mini-progress-bar">
+                    <div class="mini-progress-fill" [style.width.%]="getDocProgress(doc)"></div>
+                  </div>
+                  <span class="generating-text">Generating...</span>
+                </div>
+              }
+
+              <div class="doc-content-preview" [class.has-content]="doc.status === 'Ready'">
+                @if (doc.status === 'Ready') {
+                  <pre>{{ doc.content }}</pre>
+                } @else if (doc.status === 'Failed') {
+                  <div class="error-text">Generation failed: {{ doc.error || 'Unknown error' }}</div>
+                }
+              </div>
+
+              <div class="doc-actions">
+                @if (doc.status === 'Ready') {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="viewDocument(doc)">View Full</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="compareWithOriginal(doc)" [disabled]="!doc.originalContent">Compare</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="downloadDocument(doc, 'pdf')">Download PDF</button>
+                  <div class="action-divider"></div>
+                  <button type="button" class="btn btn-success btn-sm" (click)="approveDocument(doc)">Approve</button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="rejectDocument(doc)">Reject</button>
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="regenerateDocument(doc)">Regenerate</button>
+                } @else if (doc.status === 'Failed') {
+                  <button type="button" class="btn btn-primary btn-sm" (click)="regenerateDocument(doc)">Retry</button>
+                }
+                <button type="button" class="btn btn-danger btn-sm" (click)="deleteDocument(doc)">Delete</button>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+  }
+
+  <!-- Generation Modal -->
+  @if (showGenerationModal) {
+    <div class="modal-overlay" (click)="closeGenerationModal()" role="dialog" aria-modal="true" aria-labelledby="generation-modal-title">
+      <div class="modal-content large" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 id="generation-modal-title">Generate {{ selectedDocumentType === 'resume' ? 'Resume' : 'Cover Letter' }}</h2>
+          <button type="button" class="modal-close" (click)="closeGenerationModal()" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+          <form [formGroup]="generationForm" (ngSubmit)="generateDocument()">
+            @if (selectedApplication) {
+              <div class="form-notice">
+                <strong>Application:</strong> {{ selectedApplication.company }} - {{ selectedApplication.role }}
+              </div>
+            }
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="companyName">Company Name <span class="required">*</span></label>
+                <input type="text" id="companyName" formControlName="companyName" [class.error]="generationForm.get('companyName')?.invalid && generationForm.get('companyName')?.touched">
+              </div>
+              <div class="form-group">
+                <label for="roleTitle">Role Title <span class="required">*</span></label>
+                <input type="text" id="roleTitle" formControlName="roleTitle" [class.error]="generationForm.get('roleTitle')?.invalid && generationForm.get('roleTitle')?.touched">
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="jobDescription">Job Description <span class="required">*</span></label>
+              <textarea id="jobDescription" formControlName="jobDescription" rows="8" placeholder="Paste the full job description here..." [class.error]="generationForm.get('jobDescription')?.invalid && generationForm.get('jobDescription')?.touched"></textarea>
+              @if (generationForm.get('jobDescription')?.invalid && generationForm.get('jobDescription')?.touched) {
+                <span class="field-error">Job description is required (minimum 50 characters)</span>
+              }
+              <p class="field-hint">Copy the complete job description for best results</p>
+            </div>
+
+            <div class="form-group">
+              <label for="customInstructions">Custom Instructions (Optional)</label>
+              <textarea id="customInstructions" formControlName="customInstructions" rows="3" placeholder="Any specific instructions for tailoring (e.g., 'Emphasize my leadership experience', 'Focus on Python skills')"></textarea>
+              <p class="field-hint">Guide the AI on what to emphasize or adjust</p>
+            </div>
+
+            <div class="modal-actions">
+              <button type="button" class="btn btn-secondary" (click)="closeGenerationModal()" [disabled]="generating">Cancel</button>
+              <button type="submit" class="btn btn-primary" [disabled]="generating || generationForm.invalid">
+                @if (generating) { <span class="spinner"></span> Generating... }
+                @else { Generate {{ selectedDocumentType === 'resume' ? 'Resume' : 'Cover Letter' }} }
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Document View Modal -->
+  @if (selectedDocument) {
+    <div class="modal-overlay" (click)="closeDocumentView()" role="dialog" aria-modal="true" aria-labelledby="doc-view-title">
+      <div class="modal-content xlarge" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 id="doc-view-title">{{ selectedDocument.documentType === 'resume' ? 'Resume' : 'Cover Letter' }} - {{ selectedDocument.companyName }} - {{ selectedDocument.roleTitle }}</h2>
+          <button type="button" class="modal-close" (click)="closeDocumentView()" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="doc-view-header">
+            <span class="doc-view-status" [class]="getStatusBadgeClass(selectedDocument.status)">{{ getStatusLabel(selectedDocument.status) }}</span>
+            <span class="doc-view-date">Generated: {{ formatDate(selectedDocument.generatedAt || selectedDocument.createdAt) }}</span>
+          </div>
+
+          <div class="doc-view-content">
+            @if (selectedDocument.status === 'Ready') {
+              <pre>{{ selectedDocument.content }}</pre>
+            } @else if (selectedDocument.status === 'Failed') {
+              <div class="error-content">Generation failed: {{ selectedDocument.error || 'Unknown error' }}</div>
+            } @else {
+              <div class="generating-content">Document is still generating...</div>
+            }
+          </div>
+
+          <div class="doc-view-actions">
+            @if (selectedDocument.status === 'Ready') {
+              <button type="button" class="btn btn-secondary" (click)="downloadDocument(selectedDocument, 'pdf')">Download PDF</button>
+              <button type="button" class="btn btn-secondary" (click)="downloadDocument(selectedDocument, 'docx')">Download DOCX</button>
+              <button type="button" class="btn btn-secondary" (click)="downloadDocument(selectedDocument, 'txt')">Download TXT</button>
+              <div class="action-divider"></div>
+              <button type="button" class="btn btn-success" (click)="approveDocument(selectedDocument)">Approve</button>
+              <button type="button" class="btn btn-danger" (click)="rejectDocument(selectedDocument)">Reject</button>
+              <button type="button" class="btn btn-secondary" (click)="regenerateDocument(selectedDocument)">Regenerate</button>
+            }
+            <button type="button" class="btn btn-danger" (click)="deleteDocument(selectedDocument)">Delete</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+
+  <!-- Comparison Modal -->
+  @if (showComparisonModal && comparison) {
+    <div class="modal-overlay" (click)="closeComparisonModal()" role="dialog" aria-modal="true" aria-labelledby="comparison-title">
+      <div class="modal-content xlarge" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h2 id="comparison-title">Document Comparison</h2>
+          <button type="button" class="modal-close" (click)="closeComparisonModal()" aria-label="Close">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="comparison-controls">
+            <label>
+              <input type="checkbox" [(ngModel)]="showAdditions" (ngModelChange)="onComparisonChange()"> Show Additions
+            </label>
+            <label>
+              <input type="checkbox" [(ngModel)]="showDeletions" (ngModelChange)="onComparisonChange()"> Show Deletions
+            </label>
+            <label>
+              <input type="checkbox" [(ngModel)]="showModifications" (ngModelChange)="onComparisonChange()"> Show Modifications
+            </label>
+          </div>
+
+          <div class="comparison-view" #comparisonContainer>
+            <div class="diff-content" [innerHTML]="renderDiff()"></div>
+          </div>
+
+          <div class="comparison-stats">
+            <span>{{ comparison.additions.length }} additions</span>
+            <span>{{ comparison.deletions.length }} deletions</span>
+            <span>{{ comparison.modifications.length }} modifications</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

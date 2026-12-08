@@ -1,0 +1,12 @@
+:host { display: block; }
+.about-page { background: #f7f8fc; }
+.about-hero { background: linear-gradient(120deg, #172554, #3730a3 55%, #4f46e5); }
+.hero-note { background: rgba(255,255,255,.96); box-shadow: 0 25px 50px rgba(15,23,42,.2); }
+.info-card, .policy-card { border: 1px solid #e2e8f0; border-radius: 1.25rem; background: white; padding: 1.5rem; box-shadow: 0 8px 30px rgba(15,23,42,.04); }
+.info-card h3, .step-card h3 { margin-top: 1rem; font-size: 1.05rem; font-weight: 700; color: #0f172a; }
+.info-card p, .step-card p { margin-top: .5rem; font-size: .875rem; line-height: 1.6; color: #64748b; }
+.card-icon { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border-radius: .8rem; font-size: 1.1rem; font-weight: 800; }
+.section-tint { background: #eef2ff; }
+.step-card { position: relative; border-radius: 1.25rem; background: white; padding: 1.5rem; box-shadow: 0 8px 30px rgba(49,46,129,.06); }
+.step-card > span { font-size: .75rem; font-weight: 800; letter-spacing: .15em; color: #6366f1; }
+.developer-section { background: #0f172a; }

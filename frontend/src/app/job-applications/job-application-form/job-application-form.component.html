@@ -1,0 +1,148 @@
+<div class="form-page">
+  <header class="form-header">
+    <button class="btn btn-ghost back-btn" (click)="onCancel()" aria-label="Go back">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Back
+    </button>
+    <div class="header-content">
+      <h1 [appTextContent]="getFormTitle()"></h1>
+      <p class="subtitle" [appTextContent]="getFormSubtitle()"></p>
+    </div>
+  </header>
+
+  <div *ngIf="isLoading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading application...</p>
+  </div>
+
+  <div *ngIf="error && !isLoading" class="alert alert-error" role="alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <span [appTextContent]="error"></span>
+  </div>
+
+  <form *ngIf="!isLoading" [formGroup]="form" (ngSubmit)="onSubmit()" class="application-form" novalidate>
+    <div class="form-section">
+      <h2 class="section-title">Basic Information</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="company" class="form-label">Company <span class="required">*</span></label>
+          <input
+            id="company"
+            type="text"
+            class="form-input"
+            formControlName="company"
+            placeholder="e.g., Google, Microsoft"
+            [class.error]="form.get('company')?.invalid && form.get('company')?.touched"
+            autocomplete="organization">
+          <span *ngIf="form.get('company')?.invalid && form.get('company')?.touched" class="error-message" [appTextContent]="getErrorMessage('company')"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="role" class="form-label">Role <span class="required">*</span></label>
+          <input
+            id="role"
+            type="text"
+            class="form-input"
+            formControlName="role"
+            placeholder="e.g., Senior Software Engineer"
+            [class.error]="form.get('role')?.invalid && form.get('role')?.touched"
+            autocomplete="organization-title">
+          <span *ngIf="form.get('role')?.invalid && form.get('role')?.touched" class="error-message" [appTextContent]="getErrorMessage('role')"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="source" class="form-label">Source <span class="required">*</span></label>
+          <select
+            id="source"
+            class="form-select"
+            formControlName="source"
+            [class.error]="form.get('source')?.invalid && form.get('source')?.touched">
+            <option value="">Select source</option>
+            <option *ngFor="let source of sources" [value]="source" [appTextContent]="source"></option>
+          </select>
+          <span *ngIf="form.get('source')?.invalid && form.get('source')?.touched" class="error-message" [appTextContent]="getErrorMessage('source')"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="status" class="form-label">Status <span class="required">*</span></label>
+          <select
+            id="status"
+            class="form-select"
+            formControlName="status"
+            [class.error]="form.get('status')?.invalid && form.get('status')?.touched">
+            <option *ngFor="let status of statuses" [value]="status" [appTextContent]="status"></option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Dates</h2>
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="appliedOn" class="form-label">Applied On <span class="required">*</span></label>
+          <input
+            id="appliedOn"
+            type="date"
+            class="form-input"
+            formControlName="appliedOn"
+            [class.error]="form.get('appliedOn')?.invalid && form.get('appliedOn')?.touched"
+            [attr.max]="today">
+          <span *ngIf="form.get('appliedOn')?.invalid && form.get('appliedOn')?.touched" class="error-message" [appTextContent]="getErrorMessage('appliedOn')"></span>
+        </div>
+
+        <div class="form-group">
+          <label for="reminderAt" class="form-label">Reminder</label>
+          <input
+            id="reminderAt"
+            type="datetime-local"
+            class="form-input"
+            formControlName="reminderAt">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2 class="section-title">Links & Notes</h2>
+      <div class="form-grid">
+        <div class="form-group full-width">
+          <label for="url" class="form-label">Job Posting URL</label>
+          <input
+            id="url"
+            type="url"
+            class="form-input"
+            formControlName="url"
+            placeholder="https://example.com/job-posting"
+            [class.error]="form.get('url')?.invalid && form.get('url')?.touched">
+          <span *ngIf="form.get('url')?.invalid && form.get('url')?.touched" class="error-message" [appTextContent]="getErrorMessage('url')"></span>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="notes" class="form-label">Notes</label>
+          <textarea
+            id="notes"
+            class="form-textarea"
+            formControlName="notes"
+            rows="4"
+            placeholder="Add any notes about this application..."
+            [class.error]="form.get('notes')?.invalid && form.get('notes')?.touched"></textarea>
+          <span *ngIf="form.get('notes')?.invalid && form.get('notes')?.touched" class="error-message" [appTextContent]="getErrorMessage('notes')"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <button type="button" class="btn btn-secondary" (click)="onCancel()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="form.invalid || isSubmitting">
+        <span *ngIf="isSubmitting" class="spinner-sm"></span>
+        <span [appTextContent]="getSubmitButtonText()"></span>
+      </button>
+    </div>
+  </form>
+</div>

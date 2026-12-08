@@ -1,0 +1,150 @@
+<div class="page-container py-8 sm:py-12">
+  <div class="mx-auto max-w-4xl">
+    <div class="mb-8">
+      <p class="eyebrow">Account settings</p>
+      <h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-950">Personal information</h1>
+      <p class="mt-2 text-sm text-slate-500">Keep your contact details and professional profile up to date.</p>
+    </div>
+
+    <form [formGroup]="profileForm" (ngSubmit)="onSubmit()" class="surface-card overflow-hidden">
+      <section class="border-b border-slate-200 px-5 py-6 sm:px-8">
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-slate-900">Basic details</h2>
+          <p class="mt-1 text-sm text-slate-500">The information used to identify you in your account.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label for="first-name" class="form-label">First name</label>
+            <input type="text" id="first-name" formControlName="firstName" autocomplete="given-name" class="form-input" />
+            <p *ngIf="profileForm.get('firstName')?.invalid && profileForm.get('firstName')?.touched" class="form-error">First name is required.</p>
+          </div>
+
+          <div>
+            <label for="last-name" class="form-label">Last name</label>
+            <input type="text" id="last-name" formControlName="lastName" autocomplete="family-name" class="form-input" />
+            <p *ngIf="profileForm.get('lastName')?.invalid && profileForm.get('lastName')?.touched" class="form-error">Last name is required.</p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="email" class="form-label">Email address</label>
+            <input type="email" id="email" formControlName="email" readonly autocomplete="email" class="form-input cursor-not-allowed bg-slate-50 text-slate-500" />
+            <p class="form-hint">Your email address cannot be changed here.</p>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="bio" class="form-label">Bio <span class="font-normal text-slate-400">(optional)</span></label>
+            <textarea id="bio" formControlName="bio" rows="4" class="form-input resize-y" placeholder="Tell us a little about yourself"></textarea>
+          </div>
+        </div>
+      </section>
+
+      <section class="border-b border-slate-200 px-5 py-6 sm:px-8">
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-slate-900">Contact details</h2>
+          <p class="mt-1 text-sm text-slate-500">Add a phone number so your profile stays complete.</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div>
+            <label for="countryCode" class="form-label">Country code</label>
+            <select id="countryCode" formControlName="countryCode" class="form-input">
+              <option value="" disabled>Select country code</option>
+              <option *ngFor="let country of countries" [value]="country.name">{{ country.name }} ({{ country.code }})</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="phoneNumber" class="form-label">Phone number</label>
+            <input type="tel" id="phoneNumber" formControlName="phoneNumber" inputmode="tel" autocomplete="tel" placeholder="e.g. 9876543210" class="form-input" />
+            <p class="form-hint">Use 7 to 15 digits, without the country code.</p>
+            <div *ngIf="profileForm.get('phoneNumber')?.invalid && profileForm.get('phoneNumber')?.touched" class="form-error">
+              <span *ngIf="profileForm.get('phoneNumber')?.errors?.['required']">Phone number is required.</span>
+              <span *ngIf="profileForm.get('phoneNumber')?.errors?.['pattern']">Phone number must only contain digits.</span>
+              <span *ngIf="profileForm.get('phoneNumber')?.errors?.['invalidPhoneNumberLength']">Phone number has an invalid length.</span>
+              <span *ngIf="profileForm.get('phoneNumber')?.errors?.['invalidPhoneNumberPattern']">Phone number format is invalid.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="border-b border-slate-200 px-5 py-6 sm:px-8">
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-slate-900">Professional skills</h2>
+          <p class="mt-1 text-sm text-slate-500">Add skills that describe your experience and interests.</p>
+        </div>
+
+        <label for="skills" class="form-label">Skills</label>
+        <input
+          id="skills"
+          type="text"
+          [(ngModel)]="skillInput"
+          [ngModelOptions]="{ standalone: true }"
+          (keydown.enter)="addSkill($event)"
+          placeholder="Type a skill and press Enter"
+          class="form-input"
+        />
+        <p class="form-hint">Press Enter after each skill.</p>
+
+        <div *ngIf="skillsList.length" class="mt-3 flex flex-wrap gap-2">
+          <span *ngFor="let skill of skillsList" class="inline-flex items-center gap-1 rounded-full bg-indigo-50 px-3 py-1.5 text-sm font-medium text-indigo-700">
+            {{ skill.name }}
+            <button type="button" [attr.aria-label]="'Remove ' + skill.name" class="rounded-full p-0.5 text-indigo-500 transition hover:bg-indigo-100 hover:text-indigo-800" (click)="removeSkill(skill.name)">×</button>
+          </span>
+        </div>
+      </section>
+
+      <section class="px-5 py-6 sm:px-8">
+        <div class="mb-6">
+          <h2 class="text-lg font-semibold text-slate-900">Address</h2>
+          <p class="mt-1 text-sm text-slate-500">Where can you be reached?</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div class="sm:col-span-2">
+            <label for="country" class="form-label">Country</label>
+            <select id="country" formControlName="country" class="form-input">
+              <option value="" disabled>Select your country</option>
+              <option *ngFor="let country of countries" [value]="country.name">{{ country.name }}</option>
+            </select>
+          </div>
+
+          <div class="sm:col-span-2">
+            <label for="street" class="form-label">Street address</label>
+            <input type="text" id="street" formControlName="street" autocomplete="street-address" class="form-input" />
+          </div>
+
+          <div>
+            <label for="city" class="form-label">City</label>
+            <input type="text" id="city" formControlName="city" autocomplete="address-level2" class="form-input" />
+          </div>
+
+          <div>
+            <label for="state" class="form-label">State / Province</label>
+            <input type="text" id="state" formControlName="state" autocomplete="address-level1" class="form-input" />
+          </div>
+
+          <div>
+            <label for="postal-code" class="form-label">ZIP / Postal code</label>
+            <input type="text" id="postal-code" formControlName="postalCode" inputmode="numeric" autocomplete="postal-code" class="form-input" />
+            <p *ngIf="profileForm.get('postalCode')?.invalid && profileForm.get('postalCode')?.touched" class="form-error">Postal code must be 5 digits.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="border-t border-slate-200 bg-slate-50 px-5 py-5 sm:px-8">
+        <div *ngIf="serverError || generalError" class="mb-4 rounded-lg border border-rose-200 bg-rose-50 p-3 text-sm font-medium text-rose-700">
+          {{ serverError || generalError }}
+        </div>
+        <div *ngIf="successMessage" class="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 p-3 text-sm font-medium text-emerald-700">
+          {{ successMessage }}
+        </div>
+
+        <div class="flex flex-col-reverse gap-3 sm:flex-row sm:justify-end">
+          <button type="button" (click)="cancel()" class="form-button-secondary">Cancel</button>
+          <button type="submit" [disabled]="profileForm.invalid || !profileForm.dirty" class="form-button-primary">Save changes</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

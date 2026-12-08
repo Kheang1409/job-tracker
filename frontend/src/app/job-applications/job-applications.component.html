@@ -1,0 +1,378 @@
+<div class="job-applications-page">
+  <!-- Header -->
+  <header class="page-header">
+    <div class="header-left">
+      <h1>Job Applications</h1>
+      <p class="subtitle">Manage and track your job applications</p>
+    </div>
+    <div class="header-actions">
+      <div class="export-dropdown">
+        <button class="btn btn-secondary" (click)="toggleExportDropdown()" aria-haspopup="true" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Export
+        </button>
+        <div class="export-dropdown-menu" *ngIf="showExportDropdown" role="menu">
+          <button class="dropdown-item" role="menuitem" (click)="exportApplications('csv')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <line x1="16" y1="13" x2="8" y2="13"/>
+              <line x1="16" y1="17" x2="8" y2="17"/>
+              <polyline points="10 9 9 9 8 9"/>
+            </svg>
+            Export as CSV
+          </button>
+          <button class="dropdown-item" role="menuitem" (click)="exportApplications('json')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+              <text x="8" y="16" font-size="8">[] </text>
+            </svg>
+            Export as JSON
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-primary" (click)="newApplication()">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="12" y1="5" x2="12" y2="19"/>
+          <line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        New Application
+      </button>
+    </div>
+  </header>
+
+  <!-- Bulk Action Bar -->
+  <div *ngIf="selectedIds.size > 0" class="bulk-action-bar" role="status" aria-live="polite">
+    <div class="bulk-info">
+      <span><app-text-content [value]="getBulkInfoText()"></app-text-content></span>
+    </div>
+    <div class="bulk-actions">
+      <div class="bulk-dropdown">
+        <button class="btn btn-secondary bulk-trigger" [disabled]="isBulkOperation" aria-haspopup="true" aria-expanded="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 6L6 18M6 6l12 12"/>
+          </svg>
+          Change Status
+        </button>
+        <div class="bulk-dropdown-menu" role="menu">
+          <button *ngFor="let opt of statusOptions"
+                  class="dropdown-item"
+                  role="menuitem"
+                  (click)="bulkUpdateStatus(opt.value)"
+                  [disabled]="isBulkOperation"
+                  [style.border-left-color]="getStatusColor(opt.value)">
+            <span class="status-dot" [style.background-color]="getStatusColor(opt.value)"></span>
+            <app-text-content [value]="opt.label"></app-text-content>
+          </button>
+        </div>
+      </div>
+      <button class="btn btn-danger" (click)="bulkDelete()" [disabled]="isBulkOperation">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/>
+          <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+        </svg>
+        Delete
+      </button>
+      <button class="btn btn-ghost" (click)="clearSelection()">
+        Clear Selection
+      </button>
+    </div>
+  </div>
+
+  <!-- Error Message -->
+  <div *ngIf="error" class="alert alert-error" role="alert">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <circle cx="12" cy="12" r="10"/>
+      <line x1="12" y1="8" x2="12" y2="12"/>
+      <line x1="12" y1="16" x2="12.01" y2="16"/>
+    </svg>
+    <app-text-content [value]="error"></app-text-content>
+    <button class="alert-dismiss" (click)="error = null" aria-label="Dismiss">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="18" y1="6" x2="6" y2="18"/>
+        <line x1="6" y1="6" x2="18" y2="18"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Filters -->
+  <section class="filters-section" [class.has-active]="hasActiveFilters()">
+    <div class="filters-row">
+      <div class="filter-group search-group">
+        <label for="search" class="sr-only">Search applications</label>
+        <div class="search-input-wrapper">
+          <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            #searchInput
+            id="search"
+            type="text"
+            class="form-input"
+            placeholder="Search company, role, notes..."
+            [value]="filters.searchTerm || ''"
+            (input)="onSearchChange($event)"
+            aria-label="Search applications">
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="status-filter" class="sr-only">Filter by status</label>
+        <app-select-option
+          id="status-filter"
+          [options]="statusOptions"
+          [value]="filters.status || ''"
+          (valueChange)="filters.status = $event; onFilterChange()"
+          className="form-select"
+          aria-label="Filter by status">
+        </app-select-option>
+      </div>
+
+      <div class="filter-group">
+        <label for="company-filter" class="sr-only">Filter by company</label>
+        <input
+          id="company-filter"
+          type="text"
+          class="form-input"
+          placeholder="Company name"
+          [value]="filters.company || ''"
+          (input)="filters.company = $event.target.value; onFilterChange()"
+          aria-label="Filter by company">
+      </div>
+
+      <div class="filter-group date-group">
+        <label for="from-date" class="sr-only">From date</label>
+        <input
+          id="from-date"
+          type="date"
+          class="form-input"
+          [value]="filters.fromDate ? (filters.fromDate | date:'yyyy-MM-dd') : ''"
+          (change)="filters.fromDate = parseDateValue($event.target.value); onFilterChange()"
+          aria-label="From date">
+      </div>
+
+      <div class="filter-group date-group">
+        <label for="to-date" class="sr-only">To date</label>
+        <input
+          id="to-date"
+          type="date"
+          class="form-input"
+          [value]="filters.toDate ? (filters.toDate | date:'yyyy-MM-dd') : ''"
+          (change)="filters.toDate = parseDateValue($event.target.value); onFilterChange()"
+          aria-label="To date">
+      </div>
+
+      <div class="filter-group">
+        <button class="btn btn-secondary" (click)="clearFilters()" [disabled]="!hasActiveFilters()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+          Clear Filters
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="hasActiveFilters()" class="active-filters">
+      <app-filter-tag
+        *ngIf="filters.searchTerm"
+        label="Search"
+        [value]="filters.searchTerm"
+        (onClick)="filters.searchTerm = ''; onFilterChange()">
+      </app-filter-tag>
+      <app-filter-tag
+        *ngIf="filters.status"
+        label="Status"
+        [value]="filters.status"
+        (onClick)="filters.status = ''; onFilterChange()">
+      </app-filter-tag>
+      <app-filter-tag
+        *ngIf="filters.company"
+        label="Company"
+        [value]="filters.company"
+        (onClick)="filters.company = ''; onFilterChange()">
+      </app-filter-tag>
+      <app-filter-tag
+        *ngIf="filters.fromDate"
+        label="From"
+        [value]="filters.fromDate | date:'MMM d, y'"
+        (onClick)="filters.fromDate = undefined; onFilterChange()">
+      </app-filter-tag>
+      <app-filter-tag
+        *ngIf="filters.toDate"
+        label="To"
+        [value]="filters.toDate | date:'MMM d, y'"
+        (onClick)="filters.toDate = undefined; onFilterChange()">
+      </app-filter-tag>
+    </div>
+  </section>
+
+  <!-- Applications Table -->
+  <section class="table-section" aria-label="Job Applications">
+    <div *ngIf="isLoading" class="table-loading">
+      <div class="spinner"></div>
+      <p>Loading applications...</p>
+    </div>
+
+    <div *ngIf="!isLoading && applications.length === 0" class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M9 11l3 3L22 4"/>
+        <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+      </svg>
+      <h3>No applications found</h3>
+      <p *ngIf="hasActiveFilters()">Try adjusting your filters</p>
+      <p *ngIf="!hasActiveFilters()">Get started by adding your first application</p>
+      <app-empty-state-button
+        [text]="hasActiveFilters() ? 'Clear Filters' : 'Add Application'"
+        [isLoading]="false"
+        (onClick)="emptyStateAction()">
+      </app-empty-state-button>
+    </div>
+
+    <div *ngIf="!isLoading && applications.length > 0" class="table-container">
+      <table class="applications-table" role="grid">
+        <thead>
+          <tr>
+            <th scope="col" class="checkbox-col">
+              <input
+                type="checkbox"
+                [checked]="selectAll"
+                (change)="toggleSelectAll($event)"
+                aria-label="Select all applications">
+            </th>
+            <th scope="col">Company</th>
+            <th scope="col">Role</th>
+            <th scope="col">Status</th>
+            <th scope="col">Applied</th>
+            <th scope="col">Source</th>
+            <th scope="col">Reminder</th>
+            <th scope="col" class="actions-col">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let app of applications; trackBy: trackById" [class.selected]="isSelected(app.id)">
+            <td class="checkbox-col">
+              <input
+                type="checkbox"
+                [checked]="isSelected(app.id)"
+                (change)="toggleSelection(app.id, $event)"
+                [attr.aria-label]="getSelectAriaLabel(app.company)">
+            </td>
+            <td class="company-cell">
+              <div class="company-info">
+                <span class="company-name"><app-text-content [value]="app.company"></app-text-content></span>
+                <span *ngIf="app.url" class="company-url" [attr.title]="app.url">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+                    <polyline points="15 3 21 3 21 9"/>
+                    <line x1="10" y1="14" x2="21" y2="3"/>
+                  </svg>
+                </span>
+              </div>
+            </td>
+            <td><app-text-content [value]="app.role"></app-text-content></td>
+            <td>
+              <span class="status-badge" [style.background-color]="getStatusColor(app.status) + '20'" [style.color]="getStatusColor(app.status)">
+                <app-text-content [value]="app.status"></app-text-content>
+              </span>
+            </td>
+            <td><app-text-content [value]="formatDate(app.appliedOn)"></app-text-content></td>
+            <td><app-text-content [value]="app.source || '—'"></app-text-content></td>
+            <td>
+              <span *ngIf="app.reminderAt" class="reminder-badge" [class.overdue]="isOverdue(app.reminderAt)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+                <app-text-content [value]="formatDate(app.reminderAt)"></app-text-content>
+              </span>
+              <span *ngIf="!app.reminderAt" class="text-muted">—</span>
+            </td>
+            <td class="actions-col">
+              <div class="action-menu">
+                <button class="action-btn" (click)="viewApplication(app.id)" [attr.aria-label]="getViewAriaLabel(app.company)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                  </svg>
+                </button>
+                <button class="action-btn" (click)="editApplication(app.id, $event)" [attr.aria-label]="getEditAriaLabel(app.company)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                    <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                  </svg>
+                </button>
+                <button class="action-btn danger" (click)="deleteSingle(app.id, $event)" [attr.aria-label]="getDeleteAriaLabel(app.company)">
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="3 6 5 6 21 6"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                  </svg>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <!-- Pagination -->
+      <nav class="pagination" aria-label="Pagination" *ngIf="pagination && pagination.totalPages > 1">
+        <button class="page-btn" (click)="onPageChange(1)" [disabled]="pagination.pageNumber === 1" aria-label="First page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="17 18 11 12 17 6"/>
+            <polyline points="11 18 5 12 11 6"/>
+          </svg>
+        </button>
+        <button class="page-btn" (click)="onPageChange(pagination.pageNumber - 1)" [disabled]="pagination.pageNumber === 1" aria-label="Previous page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="15 18 9 12 15 6"/>
+          </svg>
+        </button>
+
+        <span class="page-ellipsis" *ngIf="getPageNumbers()[0] > 1">...</span>
+
+        <button *ngFor="let page of getPageNumbers()"
+                class="page-btn"
+                [class.active]="page === pagination.pageNumber"
+                (click)="onPageChange(page)"
+                [attr.aria-label]="getPageAriaLabel(page)"
+                [attr.aria-current]="page === pagination.pageNumber ? 'page' : null">
+          <app-text-content [value]="page"></app-text-content>
+        </button>
+
+        <span class="page-ellipsis" *ngIf="getPageNumbers()[getPageNumbers().length - 1] < pagination.totalPages">...</span>
+
+        <button class="page-btn" (click)="onPageChange(pagination.pageNumber + 1)" [disabled]="pagination.pageNumber === pagination.totalPages" aria-label="Next page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="9 18 15 12 9 6"/>
+          </svg>
+        </button>
+        <button class="page-btn" (click)="onPageChange(pagination.totalPages)" [disabled]="pagination.pageNumber === pagination.totalPages" aria-label="Last page">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="7 18 13 12 7 6"/>
+            <polyline points="13 18 19 12 13 6"/>
+          </svg>
+        </button>
+      </nav>
+
+      <!-- Page Size Selector -->
+      <div class="page-size-selector" *ngIf="pagination">
+        <label for="page-size" class="sr-only">Items per page</label>
+        <app-select-option
+          id="page-size"
+          [options]="pageSizeOptions"
+          [value]="pagination.pageSize.toString()"
+          (valueChange)="onPageSizeSelectChange($event)"
+          className="form-select-sm"
+          aria-label="Items per page">
+        </app-select-option>
+        <span class="pagination-info"><app-text-content [value]="getPaginationInfo()"></app-text-content></span>
+      </div>
+    </div>
+  </section>
+</div>

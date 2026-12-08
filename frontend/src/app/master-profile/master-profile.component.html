@@ -1,0 +1,628 @@
+<div class="master-profile-container">
+  <header class="page-header">
+    <h1>Master Profile</h1>
+    <p class="page-subtitle">Manage your professional profile extracted from your resume</p>
+  </header>
+
+  @if (error) {
+    <div class="alert alert-error" role="alert">
+      {{ error }}
+      <button type="button" class="alert-close" (click)="error = null" aria-label="Dismiss error">×</button>
+    </div>
+  }
+
+  @if (successMessage) {
+    <div class="alert alert-success" role="alert">
+      {{ successMessage }}
+      <button type="button" class="alert-close" (click)="successMessage = null" aria-label="Dismiss message">×</button>
+    </div>
+  }
+
+  @if (!masterProfile) {
+    <section class="upload-section" aria-labelledby="upload-heading">
+      <h2 id="upload-heading">Upload Your Resume</h2>
+      <p class="upload-description">Upload a PDF, DOC, or DOCX file (max 10MB). We'll extract your information for review.</p>
+
+      <div class="file-upload-area" (click)="triggerFileInput()" (dragover)="$event.preventDefault()" (drop)="onFileDrop($event)">
+        <input #fileInput type="file" accept=".pdf,.doc,.docx" (change)="onFileSelected($event)" hidden>
+        <div class="upload-icon">📄</div>
+        @if (selectedFile) {
+          <div class="selected-file">
+            <span class="file-name">{{ selectedFile.name }}</span>
+            <span class="file-size">({{ formatFileSize(selectedFile.size) }})</span>
+            <button type="button" class="btn-remove" (click)="removeSelectedFile(); $event.stopPropagation()" aria-label="Remove file">×</button>
+          </div>
+        } @else {
+          <p class="upload-text">Click or drag & drop to select your resume</p>
+          <p class="upload-hint">Supported formats: PDF, DOC, DOCX (max 10MB)</p>
+        }
+        @if (isUploading) {
+          <div class="upload-progress" role="progressbar" [attr.aria-valuenow]="uploadProgress" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar" [style.width.%]="uploadProgress"></div>
+            <span class="progress-text">{{ uploadProgress }}%</span>
+          </div>
+        }
+      </div>
+
+      @if (selectedFile && !isUploading) {
+        <div class="upload-actions">
+          <button type="button" class="btn btn-primary" (click)="uploadResume()" [disabled]="isUploading">
+            @if (isUploading) {
+              <span class="spinner"></span>
+            }
+            Upload Resume
+          </button>
+        </div>
+      }
+    </section>
+  } @else {
+    <div class="profile-content">
+      <div class="profile-header-card">
+        <div class="profile-status">
+          <span class="status-badge" [class]="getStatusBadgeClass(masterProfile!.status)">
+            {{ getStatusLabel(masterProfile!.status) }}
+          </span>
+          @if (masterProfile!.status === 'PendingReview' && extractionStatus) {
+            <div class="extraction-status">
+              <span class="status-spinner" [class.hidden]="extractionStatus!.status !== 'Processing'"></span>
+              <span>{{ extractionStatus!.status === 'Processing' ? 'Extracting information...' : extractionStatus!.status }}</span>
+              @if (extractionStatus!.status === 'Processing') {
+                <div class="mini-progress" role="progressbar" [attr.aria-valuenow]="extractionStatus!.progress" aria-valuemin="0" aria-valuemax="100">
+                  <div class="mini-progress-bar" [style.width.%]="extractionStatus!.progress"></div>
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <div class="profile-actions">
+          @if (masterProfile!.status === 'Approved') {
+            <button type="button" class="btn btn-secondary" (click)="downloadResume()">Download Original Resume</button>
+          }
+          <button type="button" class="btn btn-danger" (click)="deleteProfile()">Delete Profile</button>
+        </div>
+      </div>
+
+      @if (masterProfile!.status === 'PendingReview' && extractionStatus?.status === 'Processing') {
+        <div class="extraction-pending" role="status" aria-live="polite">
+          <div class="extraction-animation">
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+            <div class="pulse-ring"></div>
+          </div>
+          <h3>Extracting Information from Resume</h3>
+          <p>This may take a few moments. We're analyzing your resume to extract your professional information.</p>
+          <div class="extraction-steps">
+            <div class="step" [class.active]="extractionStatus!.progress >= 20">📄 Reading document</div>
+            <div class="step" [class.active]="extractionStatus!.progress >= 40">🔍 Parsing content</div>
+            <div class="step" [class.active]="extractionStatus!.progress >= 60">🧠 Extracting entities</div>
+            <div class="step" [class.active]="extractionStatus!.progress >= 80">✨ Structuring data</div>
+            <div class="step" [class.active]="extractionStatus!.progress >= 100">✅ Ready for review</div>
+          </div>
+        </div>
+      } @else if (masterProfile!.status === 'PendingReview' && hasExtractedData()) {
+        <div class="review-container">
+          <nav class="review-tabs" role="tablist" aria-label="Profile sections">
+            @for (tab of tabs; track tab.id) {
+              <button
+                role="tab"
+                [attr.aria-selected]="activeTab === tab.id"
+                [attr.aria-controls]="tab.id + '-panel'"
+                [id]="tab.id + '-tab'"
+                (click)="activeTab = tab.id"
+                class="tab-button"
+                [class.active]="activeTab === tab.id">
+                <span class="tab-icon">{{ tab.icon }}</span>
+                <span class="tab-label">{{ tab.label }}</span>
+              </button>
+            }
+          </nav>
+
+          <form [formGroup]="reviewForm" class="review-form" (ngSubmit)="approveProfile()">
+            <!-- Personal Info Tab -->
+            <div role="tabpanel" [id]="tabs[0].id + '-panel'" [hidden]="activeTab !== 'personal'" class="tab-panel" aria-labelledby="personal-tab">
+              <fieldset>
+                <legend>Personal Information</legend>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="firstName">First Name <span class="required">*</span></label>
+                    <input type="text" id="firstName" formControlName="firstName" [class.error]="reviewForm.get('firstName')?.invalid && reviewForm.get('firstName')?.touched">
+                    @if (reviewForm.get('firstName')?.invalid && reviewForm.get('firstName')?.touched) {
+                      <span class="field-error">First name is required</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label for="lastName">Last Name <span class="required">*</span></label>
+                    <input type="text" id="lastName" formControlName="lastName" [class.error]="reviewForm.get('lastName')?.invalid && reviewForm.get('lastName')?.touched">
+                    @if (reviewForm.get('lastName')?.invalid && reviewForm.get('lastName')?.touched) {
+                      <span class="field-error">Last name is required</span>
+                    }
+                  </div>
+                </div>
+                <div class="form-row">
+                  <div class="form-group">
+                    <label for="email">Email <span class="required">*</span></label>
+                    <input type="email" id="email" formControlName="email" [class.error]="reviewForm.get('email')?.invalid && reviewForm.get('email')?.touched">
+                    @if (reviewForm.get('email')?.hasError('email') && reviewForm.get('email')?.touched) {
+                      <span class="field-error">Valid email is required</span>
+                    }
+                  </div>
+                  <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="tel" id="phone" formControlName="phone">
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="location">Location</label>
+                  <input type="text" id="location" formControlName="location" placeholder="City, State/Country">
+                </div>
+                <div class="form-group">
+                  <label for="summary">Professional Summary</label>
+                  <textarea id="summary" formControlName="summary" rows="4" placeholder="Brief summary of your professional background..."></textarea>
+                </div>
+              </fieldset>
+            </div>
+
+            <!-- Experience Tab -->
+            <div role="tabpanel" [id]="tabs[1].id + '-panel'" [hidden]="activeTab !== 'experience'" class="tab-panel" aria-labelledby="experience-tab">
+              <div class="section-header">
+                <h3>Work Experience</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addExperience()">+ Add Experience</button>
+                }
+              </div>
+              @for (exp of experiencesArray.controls; track $index; let i = $index) {
+                <div class="card experience-card" [formGroupName]="i">
+                  <div class="card-header">
+                    <h4>Experience {{ i + 1 }}</h4>
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeExperience(i)" aria-label="Remove experience">🗑️</button>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Company <span class="required">*</span></label>
+                      <input type="text" formControlName="company" [class.error]="exp.get('company')?.invalid && exp.get('company')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>Position <span class="required">*</span></label>
+                      <input type="text" formControlName="position" [class.error]="exp.get('position')?.invalid && exp.get('position')?.touched">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Start Date <span class="required">*</span></label>
+                      <input type="month" formControlName="startDate" [class.error]="exp.get('startDate')?.invalid && exp.get('startDate')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>End Date</label>
+                      <input type="month" formControlName="endDate">
+                    </div>
+                    <div class="form-group checkbox-group">
+                      <label class="checkbox-label">
+                        <input type="checkbox" formControlName="isCurrent">
+                        <span>Currently working here</span>
+                      </label>
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" formControlName="location" placeholder="City, State/Country">
+                  </div>
+                  <div class="form-group">
+                    <label>Description</label>
+                    <textarea formControlName="description" rows="2" placeholder="Brief description of your role..."></textarea>
+                  </div>
+                  <div class="bullet-points-section">
+                    <div class="section-header">
+                      <h5>Key Achievements (Bullet Points)</h5>
+                      @if (canEdit()) {
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="addBulletPoint(i)">+ Add Bullet Point</button>
+                      }
+                    </div>
+                    @for (bp of getExperienceBulletPoints(i).controls; track $index; let j = $index) {
+                      <div class="bullet-point-row">
+                        <input type="text" [formControlName]="j" placeholder="Achievement or responsibility...">
+                        @if (canEdit()) {
+                          <button type="button" class="btn-icon btn-danger" (click)="removeBulletPoint(i, j)" aria-label="Remove bullet point">🗑️</button>
+                        }
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+              @if (experiencesArray.length === 0) {
+                <div class="empty-state">
+                  <p>No work experience added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addExperience()">Add First Experience</button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Education Tab -->
+            <div role="tabpanel" [id]="tabs[2].id + '-panel'" [hidden]="activeTab !== 'education'" class="tab-panel" aria-labelledby="education-tab">
+              <div class="section-header">
+                <h3>Education</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addEducation()">+ Add Education</button>
+                }
+              </div>
+              @for (edu of educationArray.controls; track $index; let i = $index) {
+                <div class="card education-card" [formGroupName]="i">
+                  <div class="card-header">
+                    <h4>Education {{ i + 1 }}</h4>
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeEducation(i)" aria-label="Remove education">🗑️</button>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Institution <span class="required">*</span></label>
+                      <input type="text" formControlName="institution" [class.error]="edu.get('institution')?.invalid && edu.get('institution')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>Degree <span class="required">*</span></label>
+                      <input type="text" formControlName="degree" [class.error]="edu.get('degree')?.invalid && edu.get('degree')?.touched">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Field of Study</label>
+                      <input type="text" formControlName="fieldOfStudy">
+                    </div>
+                    <div class="form-group">
+                      <label>GPA</label>
+                      <input type="text" formControlName="gpa" placeholder="e.g., 3.8/4.0">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Start Date <span class="required">*</span></label>
+                      <input type="month" formControlName="startDate" [class.error]="edu.get('startDate')?.invalid && edu.get('startDate')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>End Date</label>
+                      <input type="month" formControlName="endDate">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" formControlName="location" placeholder="City, State/Country">
+                  </div>
+                </div>
+              }
+              @if (educationArray.length === 0) {
+                <div class="empty-state">
+                  <p>No education entries added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addEducation()">Add First Education</button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Projects Tab -->
+            <div role="tabpanel" [id]="tabs[3].id + '-panel'" [hidden]="activeTab !== 'projects'" class="tab-panel" aria-labelledby="projects-tab">
+              <div class="section-header">
+                <h3>Projects</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addProject()">+ Add Project</button>
+                }
+              </div>
+              @for (proj of projectsArray.controls; track $index; let i = $index) {
+                <div class="card project-card" [formGroupName]="i">
+                  <div class="card-header">
+                    <h4>Project {{ i + 1 }}</h4>
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeProject(i)" aria-label="Remove project">🗑️</button>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Name <span class="required">*</span></label>
+                      <input type="text" formControlName="name" [class.error]="proj.get('name')?.invalid && proj.get('name')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>URL</label>
+                      <input type="url" formControlName="url" placeholder="https://...">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Start Date</label>
+                      <input type="month" formControlName="startDate">
+                    </div>
+                    <div class="form-group">
+                      <label>End Date</label>
+                      <input type="month" formControlName="endDate">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Description</label>
+                    <textarea formControlName="description" rows="3" placeholder="Describe the project..."></textarea>
+                  </div>
+                  <div class="technologies-section">
+                    <div class="section-header">
+                      <h5>Technologies</h5>
+                      @if (canEdit()) {
+                        <button type="button" class="btn btn-secondary btn-sm" (click)="addTechnology(i)">+ Add Technology</button>
+                      }
+                    </div>
+                    <div class="chips-container">
+                      @for (tech of getProjectTechnologies(i).controls; track $index; let j = $index) {
+                        <div class="chip-input-row">
+                          <input type="text" [formControlName]="j" placeholder="Technology">
+                          @if (canEdit()) {
+                            <button type="button" class="btn-icon btn-danger" (click)="removeTechnology(i, j)" aria-label="Remove technology">×</button>
+                          }
+                        </div>
+                      }
+                    </div>
+                  </div>
+                </div>
+              }
+              @if (projectsArray.length === 0) {
+                <div class="empty-state">
+                  <p>No projects added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addProject()">Add First Project</button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Skills Tab -->
+            <div role="tabpanel" [id]="tabs[4].id + '-panel'" [hidden]="activeTab !== 'skills'" class="tab-panel" aria-labelledby="skills-tab">
+              <div class="section-header">
+                <h3>Skills</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addSkill()">+ Add Skill</button>
+                }
+              </div>
+              <div class="skills-grid">
+                @for (skill of skillsArray.controls; track $index; let i = $index) {
+                  <div class="skill-chip">
+                    <input type="text" [formControlName]="i" placeholder="Skill">
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeSkill(i)" aria-label="Remove skill">×</button>
+                    }
+                  </div>
+                }
+              </div>
+              @if (skillsArray.length === 0) {
+                <div class="empty-state">
+                  <p>No skills added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addSkill()">Add First Skill</button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Certifications Tab -->
+            <div role="tabpanel" [id]="tabs[5].id + '-panel'" [hidden]="activeTab !== 'certifications'" class="tab-panel" aria-labelledby="certifications-tab">
+              <div class="section-header">
+                <h3>Certifications</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addCertification()">+ Add Certification</button>
+                }
+              </div>
+              @for (cert of certificationsArray.controls; track $index; let i = $index) {
+                <div class="card cert-card" [formGroupName]="i">
+                  <div class="card-header">
+                    <h4>Certification {{ i + 1 }}</h4>
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeCertification(i)" aria-label="Remove certification">🗑️</button>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Name <span class="required">*</span></label>
+                      <input type="text" formControlName="name" [class.error]="cert.get('name')?.invalid && cert.get('name')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>Issuer <span class="required">*</span></label>
+                      <input type="text" formControlName="issuer" [class.error]="cert.get('issuer')?.invalid && cert.get('issuer')?.touched">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Issue Date <span class="required">*</span></label>
+                      <input type="month" formControlName="issueDate" [class.error]="cert.get('issueDate')?.invalid && cert.get('issueDate')?.touched">
+                    </div>
+                    <div class="form-group">
+                      <label>Expiry Date</label>
+                      <input type="month" formControlName="expiryDate">
+                    </div>
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Credential ID</label>
+                      <input type="text" formControlName="credentialId">
+                    </div>
+                    <div class="form-group">
+                      <label>URL</label>
+                      <input type="url" formControlName="url" placeholder="https://...">
+                    </div>
+                  </div>
+                </div>
+              }
+              @if (certificationsArray.length === 0) {
+                <div class="empty-state">
+                  <p>No certifications added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addCertification()">Add First Certification</button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Languages Tab -->
+            <div role="tabpanel" [id]="tabs[6].id + '-panel'" [hidden]="activeTab !== 'languages'" class="tab-panel" aria-labelledby="languages-tab">
+              <div class="section-header">
+                <h3>Languages</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addLanguage()">+ Add Language</button>
+                }
+              </div>
+              @for (lang of languagesArray.controls; track $index; let i = $index) {
+                <div class="card lang-card" [formGroupName]="i">
+                  <div class="card-header">
+                    <h4>Language {{ i + 1 }}</h4>
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeLanguage(i)" aria-label="Remove language">🗑️</button>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Language <span class="required">*</span></label>
+                      <input type="text" formControlName="language" [class.error]="lang.get('language')?.invalid && lang.get('language')?.touched" placeholder="e.g., English">
+                    </div>
+                    <div class="form-group">
+                      <label>Proficiency <span class="required">*</span></label>
+                      <select formControlName="proficiency" [class.error]="lang.get('proficiency')?.invalid && lang.get('proficiency')?.touched">
+                        <option value="">Select proficiency</option>
+                        <option value="Native">Native</option>
+                        <option value="Fluent">Fluent</option>
+                        <option value="Professional">Professional Working Proficiency</option>
+                        <option value="Limited">Limited Working Proficiency</option>
+                        <option value="Elementary">Elementary</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+              }
+              @if (languagesArray.length === 0) {
+                <div class="empty-state">
+                  <p>No languages added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addLanguage()">Add First Language</button>
+                  }
+                </div>
+              }
+            </div>
+
+            <!-- Links Tab -->
+            <div role="tabpanel" [id]="tabs[7].id + '-panel'" [hidden]="activeTab !== 'links'" class="tab-panel" aria-labelledby="links-tab">
+              <div class="section-header">
+                <h3>Links</h3>
+                @if (canEdit()) {
+                  <button type="button" class="btn btn-secondary btn-sm" (click)="addLink()">+ Add Link</button>
+                }
+              </div>
+              @for (link of linksArray.controls; track $index; let i = $index) {
+                <div class="card link-card" [formGroupName]="i">
+                  <div class="card-header">
+                    <h4>Link {{ i + 1 }}</h4>
+                    @if (canEdit()) {
+                      <button type="button" class="btn-icon btn-danger" (click)="removeLink(i)" aria-label="Remove link">🗑️</button>
+                    }
+                  </div>
+                  <div class="form-row">
+                    <div class="form-group">
+                      <label>Type <span class="required">*</span></label>
+                      <select formControlName="type" [class.error]="link.get('type')?.invalid && link.get('type')?.touched">
+                        <option value="">Select type</option>
+                        <option value="LinkedIn">LinkedIn</option>
+                        <option value="GitHub">GitHub</option>
+                        <option value="Portfolio">Portfolio</option>
+                        <option value="Website">Personal Website</option>
+                        <option value="Twitter">Twitter/X</option>
+                        <option value="Other">Other</option>
+                      </select>
+                    </div>
+                    <div class="form-group">
+                      <label>URL <span class="required">*</span></label>
+                      <input type="url" formControlName="url" [class.error]="link.get('url')?.invalid && link.get('url')?.touched" placeholder="https://...">
+                    </div>
+                  </div>
+                  <div class="form-group">
+                    <label>Label</label>
+                    <input type="text" formControlName="label" placeholder="Display text (optional)">
+                  </div>
+                </div>
+              }
+              @if (linksArray.length === 0) {
+                <div class="empty-state">
+                  <p>No links added yet.</p>
+                  @if (canEdit()) {
+                    <button type="button" class="btn btn-secondary" (click)="addLink()">Add First Link</button>
+                  }
+                </div>
+              }
+            </div>
+
+            @if (canEdit() && canApprove()) {
+              <div class="form-actions">
+                <button type="button" class="btn btn-secondary" (click)="rejectProfile()">Reject & Re-upload</button>
+                <button type="submit" class="btn btn-primary" [disabled]="isLoading">
+                  @if (isLoading) {
+                    <span class="spinner"></span>
+                  }
+                  Approve Profile
+                </button>
+              </div>
+            } @else if (masterProfile!.status === 'Approved') {
+              <div class="approved-notice">
+                <div class="approved-icon">✓</div>
+                <h3>Profile Approved</h3>
+                <p>Your master profile has been approved and is ready to use for job applications and tailored documents.</p>
+              </div>
+            } @else if (masterProfile!.status === 'Rejected') {
+              <div class="rejected-notice">
+                <div class="rejected-icon">✕</div>
+                <h3>Profile Rejected</h3>
+                <p>You can upload a new resume to create a new master profile.</p>
+              </div>
+            }
+          </form>
+        </div>
+      } @else if (hasApprovedData()) {
+        <div class="approved-view">
+          <div class="approved-notice">
+            <div class="approved-icon">✓</div>
+            <h3>Profile Approved</h3>
+            <p>Your master profile has been approved and is ready to use.</p>
+          </div>
+          <div class="profile-summary">
+            <div class="summary-section">
+              <h4>Personal Information</h4>
+              <dl>
+                <dt>Name</dt>
+                <dd>{{ masterProfile!.approvedData!.firstName }} {{ masterProfile!.approvedData!.lastName }}</dd>
+                <dt>Email</dt>
+                <dd>{{ masterProfile!.approvedData!.email }}</dd>
+                <dt>Phone</dt>
+                <dd>{{ masterProfile!.approvedData!.phone || '—' }}</dd>
+                <dt>Location</dt>
+                <dd>{{ masterProfile!.approvedData!.location || '—' }}</dd>
+              </dl>
+            </div>
+            <div class="summary-section">
+              <h4>Summary</h4>
+              <p>{{ masterProfile!.approvedData!.summary || 'No summary provided' }}</p>
+            </div>
+            <div class="summary-section">
+              <h4>Skills ({{ masterProfile!.approvedData!.skills.length }})</h4>
+              <div class="skills-display">
+                @for (skill of masterProfile!.approvedData!.skills; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            </div>
+            <div class="summary-section">
+              <h4>Experience ({{ masterProfile!.approvedData!.experiences.length }})</h4>
+              @for (exp of masterProfile!.approvedData!.experiences; track exp.company + exp.position) {
+                <div class="experience-summary">
+                  <strong>{{ exp.position }}</strong> at {{ exp.company }}
+                  <span class="date-range">{{ exp.startDate | date:'MMM yyyy' }} - {{ exp.isCurrent ? 'Present' : (exp.endDate | date:'MMM yyyy') }}</span>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</div>
