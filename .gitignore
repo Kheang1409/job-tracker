@@ -1,0 +1,28 @@
+# .NET build artifacts
+**/bin/
+**/obj/
+**/TestResults/
+**/coverage/
+
+# IDE files
+**/.vs/
+**/.idea/
+**/*.user
+**/*.suo
+**/*.sln.iml
+
+# Local configuration and secrets
+.env
+.env.*
+**/appsettings.Development.json
+**/secrets.json
+**/local.settings.json
+
+# Logs and packages
+**/*.log
+**/*.nupkg
+**/*.snupkg
+
+# Operating-system files
+.DS_Store
+Thumbs.db
