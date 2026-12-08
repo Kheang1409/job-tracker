@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Review Application - JobTracker</title>
+  <link rel="stylesheet" href="review-modal.css">
+</head>
+<body>
+  <div class="review-modal-overlay" id="overlay">
+    <div class="review-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="review-modal-header">
+        <h1 id="modal-title">Review Application</h1>
+        <button type="button" class="review-modal-close" id="closeBtn" aria-label="Close review">&times;</button>
+      </header>
+
+      <div class="review-modal-body" id="modalBody">
+        <div class="review-section">
+          <h2>Job Details</h2>
+          <dl class="review-grid" id="jobDetails"></dl>
+        </div>
+
+        <div class="review-section">
+          <h2>Form Data</h2>
+          <dl class="review-grid" id="formData"></dl>
+        </div>
+
+        <div class="review-section">
+          <h2>Master Profile Data</h2>
+          <div class="review-tabs" role="tablist">
+            <button role="tab" class="review-tab active" data-tab="personal" aria-selected="true">Personal</button>
+            <button role="tab" class="review-tab" data-tab="experience" aria-selected="false">Experience</button>
+            <button role="tab" class="review-tab" data-tab="education" aria-selected="false">Education</button>
+            <button role="tab" class="review-tab" data-tab="skills" aria-selected="false">Skills</button>
+            <button role="tab" class="review-tab" data-tab="projects" aria-selected="false">Projects</button>
+            <button role="tab" class="review-tab" data-tab="certifications" aria-selected="false">Certifications</button>
+            <button role="tab" class="review-tab" data-tab="languages" aria-selected="false">Languages</button>
+          </div>
+          <div class="review-tab-panels">
+            <div role="tabpanel" class="review-tab-panel active" id="panel-personal"></div>
+            <div role="tabpanel" class="review-tab-panel" id="panel-experience"></div>
+            <div role="tabpanel" class="review-tab-panel" id="panel-education"></div>
+            <div role="tabpanel" class="review-tab-panel" id="panel-skills"></div>
+            <div role="tabpanel" class="review-tab-panel" id="panel-projects"></div>
+            <div role="tabpanel" class="review-tab-panel" id="panel-certifications"></div>
+            <div role="tabpanel" class="review-tab-panel" id="panel-languages"></div>
+          </div>
+        </div>
+
+        <div class="review-section">
+          <h2>Tailored Documents</h2>
+          <div id="tailoredDocuments" class="review-documents"></div>
+        </div>
+
+        <div class="review-section review-actions">
+          <label class="review-checkbox">
+            <input type="checkbox" id="confirmAccuracy" required>
+            <span>I confirm all information is accurate and complete</span>
+          </label>
+          <div class="review-buttons">
+            <button type="button" class="review-btn review-btn-secondary" id="cancelBtn">Cancel</button>
+            <button type="button" class="review-btn review-btn-primary" id="submitBtn" disabled>Submit Application</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="review-modal.js"></script>
+</body>
+</html>

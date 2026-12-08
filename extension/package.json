@@ -1,0 +1,30 @@
+{
+  "name": "job-tracker-extension",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "build": "node build.js",
+    "package": "node package.js"
+  },
+  "files": [
+    "manifest.json",
+    "background.js",
+    "api.js",
+    "content.js",
+    "linkedin.js",
+    "linkedin.css",
+    "indeed.js",
+    "indeed.css",
+    "autofill.js",
+    "autofill.css",
+    "popup.html",
+    "popup.js",
+    "popup.css",
+    "review-modal.html",
+    "review-modal.js",
+    "review-modal.css",
+    "icons/*"
+  ]
+}

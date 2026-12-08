@@ -1,0 +1,28 @@
+.jobtrack-linkedin-action {
+  align-items: center;
+  background: #4f46e5;
+  border: 0;
+  border-radius: 999px;
+  color: #fff;
+  cursor: pointer;
+  display: inline-flex;
+  font: inherit;
+  font-weight: 600;
+  justify-content: center;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, .08), 0 2px 8px rgba(0, 0, 0, .2);
+  min-height: 32px;
+  padding: 0 14px;
+  transition: background-color .16s ease, box-shadow .16s ease, transform .16s ease;
+  white-space: nowrap;
+}
+
+.jobtrack-linkedin-action:hover { background: #4338ca; box-shadow: 0 3px 12px rgba(79, 70, 229, .35); transform: translateY(-1px); }
+.jobtrack-linkedin-action:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 2px; }
+.jobtrack-linkedin-action:disabled { cursor: default; opacity: .72; }
+.jobtrack-linkedin-action[data-state="tracked"] { background: #047857; }
+.jobtrack-linkedin-action[data-state="error"] { background: #b91c1c; }
+.jobtrack-linkedin-action__content { align-items: center; display: inline-flex; gap: 7px; }
+.jobtrack-linkedin-action__mark { align-items: center; background: rgba(255, 255, 255, .18); border-radius: 5px; display: inline-flex; font-size: 10px; font-weight: 800; height: 20px; justify-content: center; letter-spacing: -.03em; width: 20px; }
+.jobtrack-linkedin-action__spinner { animation: jobtrack-spin .7s linear infinite; border: 2px solid rgba(255, 255, 255, .4); border-radius: 50%; border-top-color: #fff; height: 14px; width: 14px; }
+@keyframes jobtrack-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .jobtrack-linkedin-action, .jobtrack-linkedin-action__spinner { animation: none; transition: none; } }

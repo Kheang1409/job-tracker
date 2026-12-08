@@ -1,0 +1,76 @@
+{
+  "manifest_version": 3,
+  "name": "JobTracker",
+  "version": "2.0.0",
+  "description": "Track job applications from any job site with AI-powered autofill and Master Profile integration.",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "permissions": [
+    "storage",
+    "tabs",
+    "activeTab",
+    "scripting",
+    "identity",
+    "contextMenus"
+  ],
+  "host_permissions": [
+    "http://localhost:4200/*",
+    "http://localhost:8000/*",
+    "https://www.linkedin.com/*",
+    "https://www.indeed.com/*",
+    "https://*.greenhouse.io/*",
+    "https://*.lever.co/*",
+    "https://*.myworkdayjobs.com/*",
+    "https://*.workday.com/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "background.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": ["http://localhost:4200/*"],
+      "js": ["content.js"],
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://www.linkedin.com/jobs/*"],
+      "js": ["linkedin.js"],
+      "css": ["linkedin.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://www.indeed.com/viewjob*"],
+      "js": ["indeed.js"],
+      "css": ["indeed.css"],
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://*.greenhouse.io/*", "https://*.lever.co/*", "https://*.myworkdayjobs.com/*", "https://*.workday.com/*"],
+      "js": ["autofill.js"],
+      "css": ["autofill.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "web_accessible_resources": [
+    {
+      "resources": ["review-modal.html", "review-modal.css"],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}

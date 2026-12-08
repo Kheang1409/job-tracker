@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JobTracker</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="popup-main">
+    <header class="popup-header">
+      <div class="popup-logo">
+        <img src="icons/icon-48.png" alt="">
+        <h1>JobTracker</h1>
+      </div>
+      <span class="popup-version" id="version">v2.0.0</span>
+    </header>
+
+    <div class="popup-state" id="stateContainer">
+      <div class="state-checking" id="checkingState">
+        <div class="spinner"></div>
+        <p>Checking your sign-in...</p>
+      </div>
+
+      <div class="state-signed-out hidden" id="signedOutState">
+        <div class="state-icon">🔐</div>
+        <p>Sign in to the JobTracker web app to continue.</p>
+        <button type="button" class="btn btn-primary" id="openApp">Open JobTracker</button>
+        <p class="state-hint">Make sure you're signed in at <code>localhost:4200</code></p>
+      </div>
+
+      <div class="state-ready hidden" id="readyState">
+        <div class="state-icon">✓</div>
+        <p id="readyMessage">Ready to track this job.</p>
+        <div class="site-info" id="siteInfo" hidden>
+          <span class="site-badge" id="siteBadge"></span>
+          <span class="site-name" id="siteName"></span>
+        </div>
+      </div>
+
+      <div class="state-error hidden" id="errorState">
+        <div class="state-icon">⚠</div>
+        <p id="errorMessage"></p>
+        <button type="button" class="btn btn-secondary" id="retryBtn">Retry</button>
+      </div>
+    </div>
+
+    <div class="popup-actions" id="actionsContainer" hidden>
+      <button type="button" class="btn btn-primary" id="trackJobBtn">
+        <span class="btn-icon">📋</span> Track This Job
+      </button>
+      <button type="button" class="btn btn-secondary" id="viewProfileBtn">
+        <span class="btn-icon">👤</span> View Master Profile
+      </button>
+      <button type="button" class="btn btn-secondary" id="settingsBtn">
+        <span class="btn-icon">⚙</span> Settings
+      </button>
+    </div>
+
+    <div class="popup-settings hidden" id="settingsPanel">
+      <h3>Settings</h3>
+      <label class="setting-item">
+        <input type="checkbox" id="autoFillEnabled" checked>
+        <span>Auto-fill forms on application sites</span>
+      </label>
+      <label class="setting-item">
+        <input type="checkbox" id="reviewBeforeSubmit" checked>
+        <span>Review before submitting applications</span>
+      </label>
+      <label class="setting-item">
+        <input type="checkbox" id="syncSession" checked>
+        <span>Sync session with web app</span>
+      </label>
+      <button type="button" class="btn btn-secondary btn-sm" id="closeSettings">Done</button>
+    </div>
+
+    <footer class="popup-footer">
+      <p id="syncStatus" class="sync-status">Syncing with web app...</p>
+    </footer>
+  </main>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
