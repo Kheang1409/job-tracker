@@ -1,9 +1,12 @@
 # Netlify Configuration for Job Tracker Frontend
-# Deploy: Connect this repo to Netlify, set build command and publish directory
+# Netlify Dashboard Settings:
+#   Base directory: frontend
+#   Build command: npm ci && npm run build -- --configuration production
+#   Publish directory: frontend/dist/angular-app/browser
 
 [build]
   base = "."
-  command = "npm ci && npm run build"
+  command = "npm ci && npm run build -- --configuration production"
   publish = "dist/angular-app/browser"
 
 [build.environment]
