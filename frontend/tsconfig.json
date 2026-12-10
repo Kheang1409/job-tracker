@@ -23,5 +23,10 @@
     "strictInputAccessModifiers": true,
     "strictTemplates": false,
     "icu": false
-  }
+  },
+  "exclude": [
+    "node_modules",
+    "dist",
+    "e2e"
+  ]
 }
