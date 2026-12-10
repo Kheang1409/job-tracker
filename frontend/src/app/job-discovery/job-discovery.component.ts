@@ -3,7 +3,7 @@ import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/co
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { RouterModule, Router } from '@angular/router';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged, combineLatest } from 'rxjs';
-import { JobDiscoveryService, JobSearchFilters, JobSearchResult, PagedJobSearchResponse, SavedSearch, JobAlert } from '../services/job-discovery.service';
+import { JobDiscoveryService, JobSearchFilters, JobSearchResult, PagedJobSearchResponse, SavedSearch, JobAlert, SyncStatus } from '../services/job-discovery.service';
 import { AuthService } from '../services/auth.service';
 import { environment } from '../../environments/environment';
 import { SelectOptionComponent, SelectOption } from '../shared/select-option/select-option.component';
@@ -36,6 +36,7 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
     salaryMin: undefined,
     salaryMax: undefined,
     datePosted: 'week',
+    source: '',
     pageNumber: 1,
     pageSize: 20,
     sortBy: 'relevance'
@@ -48,6 +49,7 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
   showJobDetail = false;
   alerts: JobAlert[] = [];
   unreadAlertsCount = 0;
+  syncStatus: SyncStatus | null = null;
 
   // Filter options
   experienceLevels = [
@@ -77,6 +79,15 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
     { value: 'relevance', label: 'Relevance' },
     { value: 'date', label: 'Date Posted' },
     { value: 'salary', label: 'Salary' }
+  ];
+
+  sourceOptions = [
+    { value: '', label: 'All Sources' },
+    { value: 'rss:weworkremotely', label: 'WeWorkRemotely' },
+    { value: 'rss:remotive', label: 'Remotive' },
+    { value: 'rss:ycombinator', label: 'Hacker News (YC)' },
+    { value: 'adzuna', label: 'Adzuna' },
+    { value: 'jooble', label: 'Jooble' }
   ];
 
   pageSizeOptions = [
@@ -111,6 +122,7 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
     this.setupSearchDebounce();
     this.loadJobs();
     this.loadAlerts();
+    this.loadSyncStatus();
   }
 
   ngOnDestroy(): void {
@@ -157,6 +169,15 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
     });
   }
 
+  loadSyncStatus(): void {
+    this.jobDiscoveryService.getSyncStatus().pipe(takeUntil(this.destroy$)).subscribe({
+      next: (status) => {
+        this.syncStatus = status;
+      },
+      error: () => {}
+    });
+  }
+
   onSearchChange(event: Event): void {
     const value = (event.target as HTMLInputElement).value;
     this.searchSubject$.next({ ...this.filters, query: value });
@@ -188,6 +209,7 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
       salaryMin: undefined,
       salaryMax: undefined,
       datePosted: 'week',
+      source: '',
       pageNumber: 1,
       pageSize: this.filters.pageSize || 20,
       sortBy: 'relevance'
@@ -310,7 +332,8 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
       (this.filters.jobType?.length ?? 0) > 0 ||
       this.filters.salaryMin !== undefined ||
       this.filters.salaryMax !== undefined ||
-      this.filters.datePosted !== 'week'
+      this.filters.datePosted !== 'week' ||
+      this.filters.source
     );
   }
 
@@ -428,6 +451,22 @@ export class JobDiscoveryComponent implements OnInit, OnDestroy {
   getJobTypeLabel(value: string): string {
     const found = this.jobTypes.find(t => t.value === value);
     return found?.label || value;
+  }
+
+  getSourceLabel(value: string): string {
+    const found = this.sourceOptions.find(s => s.value === value);
+    return found?.label || value.replace('rss:', '').replace('html-scraper:', '');
+  }
+
+  getSourceDisplay(job: JobSearchResult): string {
+    // Parse source like "rss:weworkremotely" -> "WeWorkRemotely"
+    if (job.source.startsWith('rss:')) {
+      return job.source.substring(4);
+    }
+    if (job.source.startsWith('html-scraper:')) {
+      return job.source.substring(13);
+    }
+    return job.source;
   }
 
   clearSalary(): void {

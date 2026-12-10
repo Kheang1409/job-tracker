@@ -13,6 +13,7 @@ export interface JobSearchFilters {
   salaryMin?: number;
   salaryMax?: number;
   datePosted?: '24h' | 'week' | 'month' | 'any';
+  source?: string;
   pageNumber?: number;
   pageSize?: number;
   sortBy?: 'relevance' | 'date' | 'salary';
@@ -82,6 +83,12 @@ export interface JobAlert {
   read: boolean;
 }
 
+export interface SyncStatus {
+  lastSyncTime?: string;
+  lastSyncJobCount: number;
+  lastSyncTimeAgo: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class JobDiscoveryService {
   private readonly baseUrl = `${environment.api.baseUrl}/job-discovery`;
@@ -99,6 +106,7 @@ export class JobDiscoveryService {
     if (filters.salaryMin) params = params.set('salaryMin', filters.salaryMin.toString());
     if (filters.salaryMax) params = params.set('salaryMax', filters.salaryMax.toString());
     if (filters.datePosted) params = params.set('datePosted', filters.datePosted);
+    if (filters.source) params = params.set('source', filters.source);
     if (filters.pageNumber) params = params.set('pageNumber', filters.pageNumber.toString());
     if (filters.pageSize) params = params.set('pageSize', filters.pageSize.toString());
     if (filters.sortBy) params = params.set('sortBy', filters.sortBy);
@@ -181,6 +189,12 @@ export class JobDiscoveryService {
   // Capture from extension
   captureJobFromExtension(jobData: any): Observable<JobSearchResult> {
     return this.http.post<JobSearchResult>(`${this.baseUrl}/capture`, jobData).pipe(
+      catchError(handler)
+    );
+  }
+
+  getSyncStatus(): Observable<SyncStatus> {
+    return this.http.get<SyncStatus>(`${this.baseUrl}/sync-status`).pipe(
       catchError(handler)
     );
   }

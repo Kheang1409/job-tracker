@@ -65,7 +65,7 @@ export class JobApplicationsComponent implements OnInit, OnDestroy {
   // Status colors
   private readonly statusColors: Record<string, string> = {
     'Saved': '#6b7280',
-    'Applied': '#3b82f6',
+    'Applied': '#2563eb',
     'Interview': '#f59e0b',
     'Offer': '#10b981',
     'Rejected': '#ef4444'
