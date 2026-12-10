@@ -1,23 +1,16 @@
 # Netlify Configuration for Job Tracker Frontend
 # Netlify Dashboard Settings:
 #   Base directory: frontend
-#   Build command: npm ci && npm run build -- --configuration production
+#   Build command: npm ci --workspaces=false && npm run build -- --configuration production
 #   Publish directory: frontend/dist/angular-app/browser
 
 [build]
-  base = "."
-  command = "npm ci && npm run build -- --configuration production"
+  command = "npm ci --workspaces=false && npm run build -- --configuration production"
   publish = "dist/angular-app/browser"
 
 [build.environment]
-  NODE_VERSION = "20"
+  NODE_VERSION = "22"
   NPM_VERSION = "10"
-
-# Redirect all SPA routes to index.html
-[[redirects]]
-  from = "/*"
-  to = "/index.html"
-  status = 200
 
 # API proxy to Render backend (for development)
 # In production, frontend calls API directly via CORS
@@ -27,6 +20,12 @@
   status = 200
   force = false
   headers = { Access-Control-Allow-Origin = "*" }
+
+# Redirect all other SPA routes to index.html (must come after more specific rules)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
 
 # Security headers
 [[headers]]
