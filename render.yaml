@@ -1,9 +1,22 @@
 # Render Blueprint for Job Tracker - Free Tier Deployment
-# Deploys: 1 Web Service (combined API) + 1 Background Worker (job sync)
+# ========================================================
+# ARCHITECTURE NOTE: Render Free Tier allows ONLY:
+#   - 1 Web Service (this deploys the COMBINED API)
+#   - 1 Background Worker (job sync)
+#   - NO free databases (use MongoDB Atlas, Upstash Redis)
+#   - NO free Kafka (use external or combine email in API)
+#
+# This blueprint uses a COMBINED API approach:
+#   - Single container: UserService + JobApplicationService + JobDiscoveryService + API Gateway
+#   - Dockerfile: ./backend/JobTrackerApi/Dockerfile
+#   - Worker: JobTrackerSync (background job fetching)
+#
 # Frontend deploys separately via Netlify (see frontend/netlify.toml)
+# External services needed: MongoDB Atlas, Upstash Redis, SMTP provider
 
 services:
-  # COMBINED BACKEND WEB SERVICE (All Services in One)
+  # COMBINED BACKEND WEB SERVICE (All Services in One Container)
+  # Includes: UserService, JobApplicationService, JobDiscoveryService, API Gateway
   - type: web
     name: job-tracker-api
     runtime: docker
@@ -14,12 +27,17 @@ services:
     healthCheckPath: /health/ready
     autoDeploy: true
     envVars:
-      # Database (MongoDB Atlas)
+      # Database (MongoDB Atlas - REQUIRED)
       - key: CONNECTION_STRINGS
         sync: false
       - key: MONGODB_DATABASE_NAME
         value: JobTrackerDb
-      # Auth
+      - key: JOB_APPLICATION_MONGODB_DATABASE_NAME
+        value: JobTrackerApplicationsDb
+      - key: JOB_DISCOVERY_MONGODB_DATABASE_NAME
+        value: JobTrackerDiscoveryDb
+
+      # Auth (REQUIRED - generate 32+ char secrets)
       - key: JWT_SECRET_KEY
         sync: false
       - key: JWT_ISSUER
@@ -28,15 +46,16 @@ services:
         value: JobTracker
       - key: JWT_EXPIRY_MINUTES
         value: "60"
-      # Optional: Outbox Encryption
       - key: OUTBOX_ENCRYPTION_KEY
         sync: false
-      # Redis (Upstash)
+
+      # Redis (Upstash - REQUIRED)
       - key: Caching__UseRedis
         value: "true"
       - key: ConnectionStrings__Redis
         sync: false
-      # Email (SMTP)
+
+      # Email (SMTP - REQUIRED for notifications)
       - key: SMTP_SERVER
         sync: false
       - key: SMTP_PORT
@@ -45,10 +64,12 @@ services:
         sync: false
       - key: SMTP_SENDER_PASSWORD
         sync: false
-      # Frontend URL
+
+      # Frontend URL (CORS)
       - key: FRONTEND_ORIGIN
         value: https://job-tracker.netlify.app
-      # Job Discovery
+
+      # Job Discovery Configuration
       - key: JOB_SYNC_INTERVAL_MINUTES
         value: "15"
       - key: JOB_EXPIRATION_WEEKS
@@ -63,7 +84,8 @@ services:
       - key: JOOBLE_API_KEY
         sync: false
 
-  # BACKGROUND WORKER: Job Sync Service
+  # BACKGROUND WORKER: Job Discovery Sync Service
+  # Runs JobTrackerSync.dll for periodic job fetching
   - type: worker
     name: job-tracker-sync
     runtime: docker
@@ -73,18 +95,29 @@ services:
     region: oregon
     autoDeploy: true
     envVars:
+      # Database (MongoDB Atlas - REQUIRED)
       - key: CONNECTION_STRINGS
         sync: false
       - key: MONGODB_DATABASE_NAME
         value: JobTrackerDb
+      - key: JOB_APPLICATION_MONGODB_DATABASE_NAME
+        value: JobTrackerApplicationsDb
+      - key: JOB_DISCOVERY_MONGODB_DATABASE_NAME
+        value: JobTrackerDiscoveryDb
+
+      # Auth
       - key: JWT_SECRET_KEY
         sync: false
       - key: OUTBOX_ENCRYPTION_KEY
         sync: false
+
+      # Redis (Upstash)
       - key: Caching__UseRedis
         value: "true"
       - key: ConnectionStrings__Redis
         sync: false
+
+      # Email (SMTP)
       - key: SMTP_SERVER
         sync: false
       - key: SMTP_PORT
@@ -93,6 +126,8 @@ services:
         sync: false
       - key: SMTP_SENDER_PASSWORD
         sync: false
+
+      # Job Discovery Configuration
       - key: JOB_SYNC_INTERVAL_MINUTES
         value: "15"
       - key: JOB_EXPIRATION_WEEKS
