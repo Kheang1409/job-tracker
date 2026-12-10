@@ -1,21 +1,14 @@
 <div class="flex min-h-full flex-col justify-center px-6 py-12 lg:px-8">
   <div class="mx-auto w-full max-w-sm text-center">
-    <h1 class="text-2xl font-bold text-gray-900">Email verification</h1>
-    <p
-      class="mt-4 text-sm"
-      [ngClass]="{
-        'text-gray-600': status === 'verifying',
-        'text-green-700': status === 'success',
-        'text-red-700': status === 'error'
-      }"
-    >
+    <h1 class="text-2xl font-semibold">Email verification</h1>
+    <p class="mt-4 text-sm" [ngClass]="{
+      'text-gray-600': status === 'verifying',
+      'text-green-700': status === 'success',
+      'text-red-700': status === 'error'
+    }">
       {{ message }}
     </p>
-    <a
-      *ngIf="status !== 'verifying'"
-      routerLink="/login"
-      class="mt-6 inline-block font-semibold text-indigo-600 hover:text-indigo-500"
-    >
+    <a *ngIf="status !== 'verifying'" routerLink="/login" class="mt-6 inline-block font-medium text-blue-600 hover:text-blue-500">
       Go to login
     </a>
   </div>
