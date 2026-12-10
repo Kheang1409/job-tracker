@@ -29,6 +29,41 @@
       "Priority": 100
     },
     {
+      "UpstreamPathTemplate": "/api/job-discovery/{everything}",
+      "DownstreamPathTemplate": "/api/job-discovery/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "job-discovery-service", "Port": 8080 }],
+      "Priority": 100
+    },
+    {
+      "UpstreamPathTemplate": "/api/job-discovery",
+      "DownstreamPathTemplate": "/api/job-discovery",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "job-discovery-service", "Port": 8080 }],
+      "Priority": 100
+    },
+    {
+      "UpstreamPathTemplate": "/api/users/health/{everything}",
+      "DownstreamPathTemplate": "/health/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "user-service", "Port": 8080 }],
+      "Priority": 200
+    },
+    {
+      "UpstreamPathTemplate": "/api/job-applications/health/{everything}",
+      "DownstreamPathTemplate": "/health/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "job-application-service", "Port": 8080 }],
+      "Priority": 200
+    },
+    {
+      "UpstreamPathTemplate": "/api/job-discovery/health/{everything}",
+      "DownstreamPathTemplate": "/health/{everything}",
+      "DownstreamScheme": "http",
+      "DownstreamHostAndPorts": [{ "Host": "job-discovery-service", "Port": 8080 }],
+      "Priority": 200
+    },
+    {
       "UpstreamPathTemplate": "/api/{everything}",
       "DownstreamPathTemplate": "/api/{everything}",
       "DownstreamScheme": "http",
