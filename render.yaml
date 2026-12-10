@@ -1,16 +1,17 @@
 # Render Blueprint for Job Tracker - Free Tier Deployment
-# Deploys: 1 Web Service (combined API) + 1 Background Worker (job sync) + Static Site (frontend)
+# Deploys: 1 Web Service (combined API) + 1 Background Worker (job sync)
+# Frontend deploys separately via Netlify (see frontend/netlify.toml)
 #
-# Prerequisites (set up externally, then add connection strings as env vars):
+# Prerequisites (set up externally, then add as env vars in Render dashboard):
 # - MongoDB Atlas Free (M0): https://cloud.mongodb.com → Get connection string
-# - Upstash Redis Free: https://upstash.com → Get REST URL + token
-# - SendGrid Free: https://sendgrid.com → Get API key (for email)
-# - Adzuna API: https://developer.adzuna.com (optional)
-# - Jooble API: https://jooble.org/api (optional)
+# - Upstash Redis Free: https://upstash.com → Get connection string (rediss://:token@host:port)
+# - SMTP Provider (SendGrid, Mailgun, Gmail, etc.): Get SMTP credentials
+# - Adzuna API: https://developer.adzuna.com (optional, free 5000/month)
+# - Jooble API: https://jooble.org/api (optional, requires partnership)
 
 services:
   # ==========================================
-  # COMBINED BACKEND WEB SERVICE (API Gateway + All Services)
+  # COMBINED BACKEND WEB SERVICE (All Services in One)
   # ==========================================
   - type: web
     name: job-tracker-api
@@ -22,15 +23,11 @@ services:
     healthCheckPath: /health/ready
     autoDeploy: true
     envVars:
-      # --- Required: Database ---
+      # --- Required: Database (MongoDB Atlas) ---
       - key: CONNECTION_STRINGS
         sync: false  # Set manually in dashboard (contains password)
       - key: MONGODB_DATABASE_NAME
         value: JobTrackerDb
-      - key: JOB_APPLICATION_MONGODB_DATABASE_NAME
-        value: JobTrackerApplicationsDb
-      - key: JOB_DISCOVERY_MONGODB_DATABASE_NAME
-        value: JobTrackerDiscoveryDb
 
       # --- Required: Auth ---
       - key: JWT_SECRET_KEY
@@ -42,19 +39,28 @@ services:
       - key: JWT_EXPIRY_MINUTES
         value: "60"
 
-      # --- Required: Redis (Upstash) ---
-      - key: REDIS_CONNECTION_STRING
+      # --- Optional: Outbox Encryption (falls back to JWT_SECRET_KEY) ---
+      - key: OUTBOX_ENCRYPTION_KEY
+        sync: false  # Generate: openssl rand -base64 48
+
+      # --- Required: Redis (Upstash) - for distributed caching ---
+      # Set Caching:UseRedis=true and ConnectionStrings__Redis in dashboard
+      - key: Caching__UseRedis
+        value: "true"
+      - key: ConnectionStrings__Redis
         sync: false  # Set manually: rediss://:token@host:port
 
-      # --- Required: Email (SendGrid) ---
-      - key: SENDGRID_API_KEY
-        sync: false  # Set manually
-      - key: EMAIL_FROM_ADDRESS
-        value: noreply@yourdomain.com
-      - key: EMAIL_FROM_NAME
-        value: Job Tracker
+      # --- Required: Email (SMTP) ---
+      - key: SMTP_SERVER
+        sync: false  # e.g., smtp.sendgrid.net
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SENDER_EMAIL
+        sync: false  # Verified sender email
+      - key: SMTP_SENDER_PASSWORD
+        sync: false  # SMTP password / API key
 
-      # --- Frontend URL (for CORS) ---
+      # --- Frontend URL (for CORS & email links) ---
       - key: FRONTEND_ORIGIN
         value: https://job-tracker.netlify.app  # Update after Netlify deploy
 
@@ -95,13 +101,21 @@ services:
         sync: false
       - key: MONGODB_DATABASE_NAME
         value: JobTrackerDb
-      - key: JOB_APPLICATION_MONGODB_DATABASE_NAME
-        value: JobTrackerApplicationsDb
-      - key: JOB_DISCOVERY_MONGODB_DATABASE_NAME
-        value: JobTrackerDiscoveryDb
       - key: JWT_SECRET_KEY
         sync: false
-      - key: REDIS_CONNECTION_STRING
+      - key: OUTBOX_ENCRYPTION_KEY
+        sync: false
+      - key: Caching__UseRedis
+        value: "true"
+      - key: ConnectionStrings__Redis
+        sync: false
+      - key: SMTP_SERVER
+        sync: false
+      - key: SMTP_PORT
+        value: "587"
+      - key: SMTP_SENDER_EMAIL
+        sync: false
+      - key: SMTP_SENDER_PASSWORD
         sync: false
       - key: JOB_SYNC_INTERVAL_MINUTES
         value: "15"
@@ -117,18 +131,5 @@ services:
         sync: false
     cpu: 0.1
     memory: 256MB
-
-  # ==========================================
-  # FRONTEND: Static Site on Netlify (configured via netlify.toml)
-  # This is just for reference - actual deploy via Netlify dashboard
-  # ==========================================
-  # - type: static
-  #   name: job-tracker-frontend
-  #   buildCommand: cd frontend && npm ci && npm run build
-  #   staticPublishPath: ./frontend/dist/angular-app/browser
-  #   plan: free
-  #   envVars:
-  #     - key: API_BASE_URL
-  #       value: https://job-tracker-api.onrender.com
 
 databases: []  # Using external MongoDB Atlas + Upstash Redis
