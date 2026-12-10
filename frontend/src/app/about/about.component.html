@@ -1,36 +1,114 @@
 <main class="about-page">
-  <section class="about-hero">
-    <div class="page-container grid gap-10 py-16 lg:grid-cols-[1.1fr_.9fr] lg:items-center lg:py-24">
+  <section class="about-hero section">
+    <div class="page-container grid gap-10 lg:grid-cols-[1.1fr_.9fr] lg:items-center">
       <div>
-        <p class="eyebrow text-indigo-300">A calmer way to job search</p>
-        <h1 class="mt-4 max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-6xl">The memory layer for your career.</h1>
-        <p class="mt-6 max-w-2xl text-base leading-8 text-indigo-100 sm:text-lg">JobTrack helps you remember every application, follow-up, and next step - no matter where you found the job.</p>
-        <div class="mt-8 flex flex-wrap gap-3"><a routerLink="/home" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-700 shadow-lg hover:bg-indigo-50">Open dashboard</a><a href="#how-it-works" class="rounded-xl border border-white/25 px-5 py-3 text-sm font-bold text-white hover:bg-white/10">See how it works</a></div>
+        <p class="text-sm font-medium uppercase tracking-wider text-gray-500">A calmer way to job search</p>
+        <h1 class="mt-4 max-w-3xl text-3xl sm:text-4xl font-semibold tracking-tight">The memory layer for your career.</h1>
+        <p class="mt-6 max-w-2xl text-base leading-7 text-gray-500 sm:text-lg">JobTrack helps you remember every application, follow-up, and next step — no matter where you found the job.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a routerLink="/home" class="btn btn-primary">Open dashboard</a>
+          <a href="#how-it-works" class="btn btn-secondary">See how it works</a>
+        </div>
       </div>
-      <div class="hero-note rounded-3xl p-6 sm:p-8"><div class="flex items-center gap-3"><span class="grid size-11 place-items-center rounded-2xl bg-indigo-100 text-xl text-indigo-700">✓</span><div><p class="text-sm font-bold text-slate-950">Built around your privacy</p><p class="mt-1 text-xs text-slate-500">Your search stays yours.</p></div></div><p class="mt-6 text-sm leading-6 text-slate-600">JobTrack is a personal tracking workspace. We do not publish jobs, represent employers, or submit applications for you.</p></div>
+      <div class="card">
+        <div class="flex items-center gap-3">
+          <p class="text-sm font-semibold text-gray-900">Built around your privacy</p>
+        </div>
+        <p class="mt-4 text-sm text-gray-500">JobTrack is a personal tracking workspace. We do not publish jobs, represent employers, or submit applications for you.</p>
+      </div>
     </div>
   </section>
 
-  <section class="page-container py-16 sm:py-20">
-    <div class="max-w-2xl"><p class="eyebrow">Why JobTrack exists</p><h2 class="mt-3 text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Your energy belongs in the conversation, not in a spreadsheet.</h2><p class="mt-4 text-base leading-7 text-slate-600">Job searching creates a lot of small details: where you applied, which version of your resume you used, who you spoke with, and when to follow up. JobTrack gives those details a simple home.</p></div>
-    <div class="mt-10 grid gap-5 md:grid-cols-3"><article class="info-card"><span class="card-icon bg-indigo-50 text-indigo-600">◎</span><h3>One source of truth</h3><p>Keep applications from LinkedIn, Indeed, referrals, and company sites together.</p></article><article class="info-card"><span class="card-icon bg-emerald-50 text-emerald-600">↗</span><h3>Make progress visible</h3><p>See your pipeline, response rate, and momentum without guesswork.</p></article><article class="info-card"><span class="card-icon bg-amber-50 text-amber-600">♡</span><h3>Designed for humans</h3><p>A focused, low-noise workspace that helps you take the next useful step.</p></article></div>
-  </section>
-
-  <section id="how-it-works" class="section-tint">
-    <div class="page-container py-16 sm:py-20"><div class="text-center"><p class="eyebrow">How to use JobTrack</p><h2 class="mt-3 text-3xl font-bold tracking-tight text-slate-950">Three steps to stay in control</h2></div><div class="mt-10 grid gap-6 md:grid-cols-3"><article class="step-card"><span>01</span><h3>Apply where you like</h3><p>Use LinkedIn, Indeed, a company site, or your network. JobTrack does not post jobs or get in the way.</p></article><article class="step-card"><span>02</span><h3>Track the application</h3><p>Open your dashboard and save the company, role, source, date, link, and any notes worth remembering.</p></article><article class="step-card"><span>03</span><h3>Move it forward</h3><p>Update the status as things change, then use your pipeline view to decide where to follow up next.</p></article></div></div>
-  </section>
-
-  <section class="page-container py-16 sm:py-20">
-    <div class="grid gap-7 lg:grid-cols-2">
-      <div class="policy-card"><div class="flex items-center gap-3"><span class="card-icon bg-emerald-50 text-emerald-600">✓</span><div><p class="eyebrow">Reliable by design</p><h2 class="mt-1 text-2xl font-bold text-slate-950">What you can expect</h2></div></div><ul class="mt-7 grid gap-4 text-sm leading-6 text-slate-600"><li><strong class="text-slate-900">Your entries stay available:</strong> the dashboard saves your tracker in this browser so your updates are there when you return.</li><li><strong class="text-slate-900">No silent submissions:</strong> JobTrack never applies to a job, contacts an employer, or changes an external application.</li><li><strong class="text-slate-900">Clear ownership:</strong> you choose what to record, update, and remove at any time.</li></ul></div>
-      <div class="policy-card"><div class="flex items-center gap-3"><span class="card-icon bg-violet-50 text-violet-600">i</span><div><p class="eyebrow">Simple policy</p><h2 class="mt-1 text-2xl font-bold text-slate-950">Privacy and boundaries</h2></div></div><p class="mt-7 text-sm leading-6 text-slate-600">JobTrack is a personal organizer, not a recruiting marketplace. Do not add passwords, government IDs, financial information, or other sensitive data to notes. Links you save point to external sites and are governed by their policies.</p><p class="mt-4 text-sm leading-6 text-slate-600">Because the current tracker is browser-based, clearing site data or changing browsers can remove locally saved entries. Keep important records backed up until account sync is available.</p></div>
+  <section class="section">
+    <div class="page-container">
+      <div class="max-w-2xl">
+        <p class="text-sm font-medium uppercase tracking-wider text-gray-500">Why JobTrack exists</p>
+        <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">Your energy belongs in the conversation, not in a spreadsheet.</h2>
+        <p class="mt-4 text-base leading-7 text-gray-500">Job searching creates a lot of small details: where you applied, which version of your resume you used, who you spoke with, and when to follow up. JobTrack gives those details a simple home.</p>
+      </div>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="card">
+          <h3 class="text-base font-semibold">One source of truth</h3>
+          <p class="mt-2 text-sm text-gray-500">Keep applications from LinkedIn, Indeed, referrals, and company sites together.</p>
+        </article>
+        <article class="card">
+          <h3 class="text-base font-semibold">Make progress visible</h3>
+          <p class="mt-2 text-sm text-gray-500">See your pipeline, response rate, and momentum without guesswork.</p>
+        </article>
+        <article class="card">
+          <h3 class="text-base font-semibold">Designed for focus</h3>
+          <p class="mt-2 text-sm text-gray-500">A low-noise workspace that helps you take the next useful step.</p>
+        </article>
+      </div>
     </div>
   </section>
 
-  <section class="developer-section">
-    <div class="page-container grid gap-10 py-16 sm:py-20 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
-      <div class="flex items-center gap-5"><img src="https://raw.githubusercontent.com/Kheang1409/jobtracker-assets/refs/heads/main/profile.png" alt="Kai Taing" class="size-24 rounded-3xl object-cover ring-4 ring-white/10 sm:size-32"><div><p class="text-xs font-bold uppercase tracking-[.2em] text-indigo-300">Built by</p><h2 class="mt-2 text-3xl font-bold text-white">Kai Taing</h2><p class="mt-1 text-sm text-slate-400">Solo developer and product builder</p></div></div>
-      <div><p class="text-base leading-7 text-slate-300">JobTrack is a hands-on project focused on making the full job search lifecycle more organized, thoughtful, and transparent. It is built as a learning project around clean architecture, scalable services, and useful product design.</p><div class="mt-6 flex flex-wrap gap-2"><span *ngFor="let group of technologies" class="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-300">{{ group.title }}</span></div></div>
+  <section id="how-it-works" class="section bg-gray-50">
+    <div class="page-container">
+      <div class="text-center max-w-2xl mx-auto">
+        <p class="text-sm font-medium uppercase tracking-wider text-gray-500">How to use JobTrack</p>
+        <h2 class="mt-3 text-2xl sm:text-3xl font-semibold tracking-tight">Three steps to stay in control</h2>
+      </div>
+      <div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <article class="card">
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-500">01</p>
+          <h3 class="mt-2 text-base font-semibold">Apply where you like</h3>
+          <p class="mt-2 text-sm text-gray-500">Use LinkedIn, Indeed, a company site, or your network. JobTrack does not post jobs or get in the way.</p>
+        </article>
+        <article class="card">
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-500">02</p>
+          <h3 class="mt-2 text-base font-semibold">Track the application</h3>
+          <p class="mt-2 text-sm text-gray-500">Open your dashboard and save the company, role, source, date, link, and any notes worth remembering.</p>
+        </article>
+        <article class="card">
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-500">03</p>
+          <h3 class="mt-2 text-base font-semibold">Move it forward</h3>
+          <p class="mt-2 text-sm text-gray-500">Update the status as things change, then use your pipeline view to decide where to follow up next.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="page-container">
+      <div class="grid gap-8 lg:grid-cols-2">
+        <article class="card">
+          <header class="flex items-center gap-3">
+            <h2 class="text-xl font-semibold">What you can expect</h2>
+          </header>
+          <ul class="mt-6 grid gap-4 text-sm leading-6 text-gray-500">
+            <li><strong class="text-gray-900">Your entries stay available:</strong> the dashboard saves your tracker in this browser so your updates are there when you return.</li>
+            <li><strong class="text-gray-900">No silent submissions:</strong> JobTrack never applies to a job, contacts an employer, or changes an external application.</li>
+            <li><strong class="text-gray-900">Clear ownership:</strong> you choose what to record, update, and remove at any time.</li>
+          </ul>
+        </article>
+        <article class="card">
+          <header class="flex items-center gap-3">
+            <h2 class="text-xl font-semibold">Privacy and boundaries</h2>
+          </header>
+          <p class="mt-4 text-sm leading-6 text-gray-500">JobTrack is a personal organizer, not a recruiting marketplace. Do not add passwords, government IDs, financial information, or other sensitive data to notes. Links you save point to external sites and are governed by their policies.</p>
+          <p class="mt-4 text-sm leading-6 text-gray-500">Because the current tracker is browser-based, clearing site data or changing browsers can remove locally saved entries. Keep important records backed up until account sync is available.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section bg-gray-900 text-white">
+    <div class="page-container grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
+      <div class="flex items-center gap-5">
+        <img src="https://raw.githubusercontent.com/Kheang1409/jobtracker-assets/refs/heads/main/profile.png" alt="Kai Taing" class="w-24 h-24 sm:w-32 sm:h-32 rounded-md object-cover">
+        <div>
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Built by</p>
+          <h2 class="mt-2 text-2xl sm:text-3xl font-semibold">Kai Taing</h2>
+          <p class="mt-1 text-sm text-gray-400">Solo developer and product builder</p>
+        </div>
+      </div>
+      <div>
+        <p class="text-base leading-7 text-gray-300">JobTrack is a hands-on project focused on making the full job search lifecycle more organized, thoughtful, and transparent. It is built as a learning project around clean architecture, scalable services, and useful product design.</p>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <span *ngFor="let group of technologies" class="rounded-md border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-medium text-gray-300">{{ group.title }}</span>
+        </div>
+      </div>
     </div>
   </section>
 </main>
