@@ -1,95 +1,207 @@
 <section class="dashboard-shell">
-  <div class="page-container py-7 sm:py-10">
-    <div class="hero-panel relative overflow-hidden rounded-3xl px-6 py-8 text-white sm:px-10 sm:py-10">
-      <div class="relative z-10 max-w-2xl">
-        <div class="mb-5 flex items-center gap-2 text-indigo-200"><span class="grid size-7 place-items-center rounded-lg bg-white/15 text-sm">✦</span><span class="text-xs font-bold uppercase tracking-[.18em]">Your career command center</span></div>
-        <h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Keep every opportunity moving forward.</h1>
-        <p class="mt-4 max-w-xl text-sm leading-6 text-indigo-100 sm:text-base">One calm, focused place to remember where you applied, what happens next, and which conversations deserve your attention.</p>
-        <button type="button" (click)="openForm()" class="mt-7 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-3 text-sm font-bold text-indigo-700 shadow-lg transition hover:bg-indigo-50"><span class="text-lg leading-none">+</span> Track an application</button>
-      </div>
-      <div class="absolute -right-16 -top-20 size-72 rounded-full border-[32px] border-white/10"></div>
-      <div class="absolute -bottom-28 right-24 size-64 rounded-full border-[22px] border-indigo-300/10"></div>
+  <div class="page-container section">
+    <header class="mb-12">
+      <h1 class="text-3xl sm:text-4xl font-semibold tracking-tight">Applications</h1>
+      <p class="mt-2 text-gray-500">Track and manage every application in one place.</p>
+    </header>
+
+    <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 mb-12">
+      <article class="card-compact">
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Total tracked</p>
+        <p class="mt-2 text-3xl font-semibold">{{ applications.length }}</p>
+        <p class="mt-1 text-xs text-gray-500">All opportunities</p>
+      </article>
+      <article class="card-compact">
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-500">In progress</p>
+        <p class="mt-2 text-3xl font-semibold">{{ activeApplications.length }}</p>
+        <p class="mt-1 text-xs text-gray-500">Need your attention</p>
+      </article>
+      <article class="card-compact">
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Interviews</p>
+        <p class="mt-2 text-3xl font-semibold">{{ interviewCount }}</p>
+        <p class="mt-1 text-xs text-gray-500">Conversations started</p>
+      </article>
+      <article class="card-compact">
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Positive rate</p>
+        <p class="mt-2 text-3xl font-semibold">{{ responseRate }}%</p>
+        <p class="mt-1 text-xs text-gray-500">Interview or offer</p>
+      </article>
     </div>
 
-    <div class="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-      <div class="surface-card flex items-start justify-between p-5"><div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Total tracked</p><p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ applications.length }}</p><p class="mt-1 text-xs text-slate-500">All opportunities</p></div><span class="stat-icon bg-indigo-50 text-indigo-600">↗</span></div>
-      <div class="surface-card flex items-start justify-between p-5"><div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">In progress</p><p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ activeApplications.length }}</p><p class="mt-1 text-xs text-slate-500">Need your attention</p></div><span class="stat-icon bg-amber-50 text-amber-600">◷</span></div>
-      <div class="surface-card flex items-start justify-between p-5"><div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Interviews</p><p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ interviewCount }}</p><p class="mt-1 text-xs text-slate-500">Conversations started</p></div><span class="stat-icon bg-emerald-50 text-emerald-600">✓</span></div>
-      <div class="surface-card flex items-start justify-between p-5"><div><p class="text-xs font-semibold uppercase tracking-wide text-slate-500">Positive rate</p><p class="mt-3 text-3xl font-bold tracking-tight text-slate-950">{{ responseRate }}%</p><p class="mt-1 text-xs text-slate-500">Interview or offer</p></div><span class="stat-icon bg-violet-50 text-violet-600">★</span></div>
-    </div>
-
-    <div class="mt-7 grid gap-7 lg:grid-cols-[1.35fr_1fr]">
-      <div class="surface-card p-5 sm:p-7">
-        <div class="flex items-start justify-between">
-          <div><h2 class="text-lg font-bold text-slate-950">Application activity</h2><p class="mt-1 text-sm text-slate-500">Your application pace over the last six months.</p></div>
-          <span class="rounded-lg bg-indigo-50 px-2.5 py-1.5 text-xs font-bold text-indigo-700">{{ applications.length }} total</span>
-        </div>
-        <div class="chart-area mt-7" role="img" aria-label="Bar chart showing applications added over the last six months">
-          <div class="chart-gridline chart-gridline-top"></div><div class="chart-gridline chart-gridline-middle"></div><div class="chart-gridline chart-gridline-bottom"></div>
+    <div class="grid gap-8 lg:grid-cols-[1.35fr_1fr] mb-12">
+      <article class="card">
+        <header class="flex items-start justify-between mb-6">
+          <div>
+            <h2 class="text-lg font-semibold">Application activity</h2>
+            <p class="mt-1 text-sm text-gray-500">Applications added over the last six months.</p>
+          </div>
+          <span class="badge badge-info">{{ applications.length }} total</span>
+        </header>
+        <div class="chart-area" role="img" aria-label="Bar chart showing applications added over the last six months">
+          <div class="chart-gridline chart-gridline-top"></div>
+          <div class="chart-gridline chart-gridline-middle"></div>
+          <div class="chart-gridline chart-gridline-bottom"></div>
           <div *ngFor="let point of activityByMonth" class="chart-column">
             <span class="chart-value" [class.opacity-0]="point.count === 0">{{ point.count }}</span>
             <div class="chart-bar" [style.height.%]="(point.count / maxMonthlyApplications) * 100"></div>
             <span class="chart-label">{{ point.label }}</span>
           </div>
         </div>
-      </div>
-      <div class="surface-card p-5 sm:p-7">
-        <div><h2 class="text-lg font-bold text-slate-950">Pipeline health</h2><p class="mt-1 text-sm text-slate-500">Where your applications stand today.</p></div>
-        <div class="mt-6 grid gap-4">
+      </article>
+
+      <article class="card">
+        <header class="mb-6">
+          <h2 class="text-lg font-semibold">Pipeline health</h2>
+          <p class="mt-1 text-sm text-gray-500">Where your applications stand today.</p>
+        </header>
+        <div class="grid gap-4">
           <div *ngFor="let summary of statusSummary" class="status-line">
-            <div class="mb-1.5 flex items-center justify-between text-sm"><span class="flex items-center gap-2 font-semibold text-slate-700"><span class="status-dot" [ngClass]="statusBarClass(summary.status)"></span>{{ summary.status }}</span><span class="font-bold text-slate-900">{{ summary.count }} <span class="font-normal text-slate-400">({{ summary.percent }}%)</span></span></div>
-            <div class="h-2 overflow-hidden rounded-full bg-slate-100"><div class="h-full rounded-full transition-all duration-500" [ngClass]="statusBarClass(summary.status)" [style.width.%]="summary.percent"></div></div>
+            <div class="mb-1.5 flex items-center justify-between text-sm">
+              <span class="flex items-center gap-2 font-medium text-gray-700">
+                <span class="status-dot" [ngClass]="statusBarClass(summary.status)"></span>
+                {{ summary.status }}
+              </span>
+              <span class="font-semibold text-gray-900">{{ summary.count }} <span class="font-normal text-gray-400">({{ summary.percent }}%)</span></span>
+            </div>
+            <div class="h-2 overflow-hidden rounded-full bg-gray-100">
+              <div class="h-full rounded-full transition-all duration-500" [ngClass]="statusBarClass(summary.status)" [style.width.%]="summary.percent"></div>
+            </div>
           </div>
         </div>
-      </div>
+      </article>
     </div>
 
-    <div class="mt-7 grid gap-7 lg:grid-cols-[1fr_20rem]">
-      <div class="surface-card overflow-hidden">
-        <div class="flex flex-col gap-3 border-b border-slate-100 px-5 py-5 sm:flex-row sm:items-center sm:justify-between sm:px-7">
-          <div><h2 class="text-lg font-bold text-slate-950">Your applications</h2><p class="mt-1 text-sm text-slate-500">A living view of your job search.</p></div>
-          <span class="w-fit rounded-full bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-700">{{ applications.length }} tracked</span>
+    <div class="grid gap-8 lg:grid-cols-[1fr_20rem]">
+      <article class="card">
+        <header class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between mb-6">
+          <div>
+            <h2 class="text-lg font-semibold">Your applications</h2>
+            <p class="mt-1 text-sm text-gray-500">A living view of your job search.</p>
+          </div>
+          <span class="badge badge-info w-fit">{{ applications.length }} tracked</span>
+        </header>
+
+        <div *ngIf="applications.length === 0" class="empty-state">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M9 11l3 3L22 4"/>
+            <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
+          </svg>
+          <div>
+            <h3 class="text-base font-semibold text-gray-900">Start with one application</h3>
+            <p class="mt-1 max-w-sm text-sm text-gray-500">Applied somewhere today? Add it here in a few seconds.</p>
+          </div>
+          <button type="button" (click)="openForm()" class="btn btn-primary mt-2">Add first application</button>
         </div>
-        <div *ngIf="applications.length === 0" class="px-6 py-16 text-center">
-          <div class="mx-auto grid size-16 place-items-center rounded-2xl bg-gradient-to-br from-indigo-50 to-violet-100 text-2xl text-indigo-600">✦</div>
-          <h3 class="mt-5 text-base font-bold text-slate-950">Start with one application</h3>
-          <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">Applied somewhere today? Add it here in a few seconds and let JobTrack remember the details.</p>
-          <button type="button" (click)="openForm()" class="mt-5 rounded-xl bg-indigo-600 px-4 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-500">Add first application</button>
-        </div>
-        <div *ngIf="applications.length > 0" class="divide-y divide-slate-100">
-          <article *ngFor="let application of applications; trackBy: trackById" class="application-row p-5 sm:px-7">
+
+        <div *ngIf="applications.length > 0" class="divide-y divide-gray-100">
+          <article *ngFor="let application of applications; trackBy: trackById" class="py-4 first:pt-0 last:pb-0">
             <div class="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div class="flex min-w-0 gap-3">
-                <div class="grid size-11 shrink-0 place-items-center rounded-xl bg-slate-900 text-sm font-bold text-white">{{ application.company.charAt(0).toUpperCase() }}</div>
-                <div class="min-w-0"><h3 class="truncate font-bold text-slate-950">{{ application.role }}</h3><p class="mt-1 truncate text-sm text-slate-600">{{ application.company }} <span class="px-1 text-slate-300">·</span> {{ application.source }}</p><p class="mt-2 text-xs text-slate-400">Applied {{ application.appliedOn | date:'MMM d, y' }}</p></div>
+                <div class="w-10 h-10 shrink-0 rounded-md bg-gray-900 text-sm font-semibold text-white flex items-center justify-center">
+                  {{ application.company.charAt(0).toUpperCase() }}
+                </div>
+                <div class="min-w-0">
+                  <h3 class="truncate font-medium text-gray-900">{{ application.role }}</h3>
+                  <p class="mt-1 truncate text-sm text-gray-500">{{ application.company }} <span class="px-1 text-gray-300">·</span> {{ application.source }}</p>
+                  <p class="mt-1 text-xs text-gray-400">Applied {{ application.appliedOn | date:'MMM d, y' }}</p>
+                </div>
               </div>
-              <div class="flex items-center gap-2 pl-14 sm:pl-0"><select [ngModel]="application.status" (ngModelChange)="updateStatus(application, $event)" class="rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-bold text-slate-700 shadow-sm"><option *ngFor="let status of statuses" [value]="status">{{ status }}</option></select><button type="button" (click)="removeApplication(application.id)" class="rounded-lg p-2 text-lg leading-none text-slate-300 hover:bg-rose-50 hover:text-rose-500" aria-label="Remove application">×</button></div>
+              <div class="flex items-center gap-2">
+                <select [ngModel]="application.status" (ngModelChange)="updateStatus(application, $event)" class="input py-1.5 text-xs w-auto">
+                  <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+                </select>
+                <button type="button" (click)="removeApplication(application.id)" class="p-2 text-xl text-gray-300 hover:text-red-500 hover:bg-red-50 rounded-md" aria-label="Remove application">×</button>
+              </div>
             </div>
-            <p *ngIf="application.notes || application.reminderAt" class="mt-4 rounded-xl bg-slate-50 px-4 py-3 text-sm leading-5 text-slate-600">{{ application.notes }}<span *ngIf="application.reminderAt" class="mt-2 block text-xs font-semibold text-amber-700">Reminder {{ application.reminderAt | date:'MMM d, y, h:mm a' }}</span></p>
+            <p *ngIf="application.notes || application.reminderAt" class="mt-4 rounded-md bg-gray-50 px-4 py-3 text-sm text-gray-600">
+              {{ application.notes }}
+              <span *ngIf="application.reminderAt" class="mt-2 block text-xs font-medium text-amber-700">Reminder {{ application.reminderAt | date:'MMM d, y, h:mm a' }}</span>
+            </p>
           </article>
         </div>
-      </div>
+      </article>
 
-      <aside class="grid content-start gap-4">
-        <div class="surface-card p-6"><div class="flex items-center justify-between"><h2 class="font-bold text-slate-950">Keep momentum</h2><span class="text-lg text-amber-500">✦</span></div><p class="mt-3 text-sm leading-6 text-slate-500">Small follow-ups compound. Review your tracker once a week and update what changed.</p><div class="mt-5 rounded-xl bg-amber-50 p-4"><p class="text-xs font-bold uppercase tracking-wide text-amber-700">Next best action</p><p class="mt-1 text-sm font-semibold text-amber-950">{{ applications.length ? 'Update an application status' : 'Add your first application' }}</p></div></div>
-        <div class="surface-card p-6"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">Built for you</p><div class="mt-4 grid gap-4"><div class="flex gap-3"><span class="grid size-8 place-items-center rounded-lg bg-indigo-50 text-indigo-600">↗</span><p class="text-sm leading-5 text-slate-600"><strong class="text-slate-900">Track anywhere</strong><br>LinkedIn, Indeed, referrals, or direct.</p></div><div class="flex gap-3"><span class="grid size-8 place-items-center rounded-lg bg-emerald-50 text-emerald-600">✓</span><p class="text-sm leading-5 text-slate-600"><strong class="text-slate-900">Stay organized</strong><br>Notes and statuses in one view.</p></div></div></div>
+      <aside class="grid gap-4">
+        <article class="card">
+          <header class="flex items-center justify-between">
+            <h2 class="font-semibold">Keep momentum</h2>
+          </header>
+          <p class="mt-3 text-sm text-gray-500">Small follow-ups compound. Review your tracker once a week and update what changed.</p>
+          <div class="mt-5 rounded-md bg-amber-50 p-4">
+            <p class="text-xs font-medium uppercase tracking-wider text-amber-700">Next action</p>
+            <p class="mt-1 text-sm font-semibold text-amber-900">{{ applications.length ? 'Update an application status' : 'Add your first application' }}</p>
+          </div>
+        </article>
+
+        <article class="card">
+          <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Features</p>
+          <div class="mt-4 grid gap-4">
+            <div class="flex gap-3">
+              <p class="text-sm text-gray-600"><strong class="text-gray-900">Track anywhere</strong><br>LinkedIn, Indeed, referrals, or direct.</p>
+            </div>
+            <div class="flex gap-3">
+              <p class="text-sm text-gray-600"><strong class="text-gray-900">Stay organized</strong><br>Notes and statuses in one view.</p>
+            </div>
+            <div class="flex gap-3">
+              <p class="text-sm text-gray-600"><strong class="text-gray-900">Private by default</strong><br>Your data stays in your browser.</p>
+            </div>
+          </div>
+        </article>
       </aside>
     </div>
   </div>
 </section>
 
-<div *ngIf="isFormOpen" class="fixed inset-0 z-50 grid place-items-center bg-slate-950/60 p-4 backdrop-blur-sm" role="dialog" aria-modal="true" aria-labelledby="track-title">
-  <div class="modal-panel w-full max-w-lg rounded-3xl bg-white p-6 shadow-2xl sm:p-8">
-    <div class="flex items-start justify-between"><div><p class="eyebrow">New entry</p><h2 id="track-title" class="mt-1 text-2xl font-bold tracking-tight text-slate-950">Track an application</h2></div><button type="button" (click)="closeForm()" class="grid size-9 place-items-center rounded-xl text-xl text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Close">×</button></div>
-    <p class="mt-2 text-sm leading-6 text-slate-500">Capture the essentials now. You can keep the rest of your search moving.</p>
-    <form (ngSubmit)="addApplication()" class="mt-7 grid gap-4">
-      <div class="grid gap-4 sm:grid-cols-2"><label class="grid gap-1.5 text-sm font-semibold text-slate-700">Company<input [(ngModel)]="newApplication.company" name="company" required placeholder="e.g. Acme Inc." class="rounded-xl border border-slate-200 px-3 py-2.5 font-normal shadow-sm"></label><label class="grid gap-1.5 text-sm font-semibold text-slate-700">Role<input [(ngModel)]="newApplication.role" name="role" required placeholder="e.g. Product Designer" class="rounded-xl border border-slate-200 px-3 py-2.5 font-normal shadow-sm"></label></div>
-      <div class="grid gap-4 sm:grid-cols-2"><label class="grid gap-1.5 text-sm font-semibold text-slate-700">Source<select [(ngModel)]="newApplication.source" name="source" class="rounded-xl border border-slate-200 bg-white px-3 py-2.5 font-normal shadow-sm"><option *ngFor="let source of sources" [value]="source">{{ source }}</option></select></label><label class="grid gap-1.5 text-sm font-semibold text-slate-700">Date applied<input [(ngModel)]="newApplication.appliedOn" name="appliedOn" type="date" class="rounded-xl border border-slate-200 px-3 py-2.5 font-normal shadow-sm"></label></div>
-      <label class="grid gap-1.5 text-sm font-semibold text-slate-700">Job link <span class="font-normal text-slate-400">(optional)</span><input [(ngModel)]="newApplication.url" name="url" type="url" placeholder="https://" class="rounded-xl border border-slate-200 px-3 py-2.5 font-normal shadow-sm"></label>
-      <label class="grid gap-1.5 text-sm font-semibold text-slate-700">Notes <span class="font-normal text-slate-400">(optional)</span><textarea [(ngModel)]="newApplication.notes" name="notes" rows="3" placeholder="Follow up next week..." class="rounded-xl border border-slate-200 px-3 py-2.5 font-normal shadow-sm"></textarea></label>
-      <label class="grid gap-1.5 text-sm font-semibold text-slate-700">Reminder <span class="font-normal text-slate-400">(optional)</span><input [(ngModel)]="newApplication.reminderAt" name="reminderAt" type="datetime-local" class="rounded-xl border border-slate-200 px-3 py-2.5 font-normal shadow-sm"></label>
-      <p *ngIf="formError" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-600">{{ formError }}</p>
-      <div class="mt-3 flex justify-end gap-3"><button type="button" (click)="closeForm()" class="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 hover:bg-slate-100">Cancel</button><button type="submit" class="rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-indigo-600/20 hover:bg-indigo-500">Save application</button></div>
+<div *ngIf="isFormOpen" class="fixed inset-0 z-50 grid place-items-center bg-black/50 p-4" role="dialog" aria-modal="true" aria-labelledby="track-title">
+  <div class="w-full max-w-lg rounded-md bg-white p-6 shadow-xl sm:p-8">
+    <header class="flex items-start justify-between">
+      <div>
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-500">New entry</p>
+        <h2 id="track-title" class="mt-1 text-2xl font-semibold tracking-tight">Track an application</h2>
+      </div>
+      <button type="button" (click)="closeForm()" class="p-2 text-xl text-gray-400 hover:text-gray-700 hover:bg-gray-100 rounded-md" aria-label="Close">×</button>
+    </header>
+    <p class="mt-2 text-sm text-gray-500">Capture the essentials now. You can keep the rest of your search moving.</p>
+    <form (ngSubmit)="addApplication()" class="mt-6 grid gap-4">
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="grid gap-1.5">
+          <span class="label">Company</span>
+          <input [(ngModel)]="newApplication.company" name="company" required placeholder="e.g. Acme Inc." class="input" />
+        </label>
+        <label class="grid gap-1.5">
+          <span class="label">Role</span>
+          <input [(ngModel)]="newApplication.role" name="role" required placeholder="e.g. Product Designer" class="input" />
+        </label>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <label class="grid gap-1.5">
+          <span class="label">Source</span>
+          <select [(ngModel)]="newApplication.source" name="source" class="input">
+            <option *ngFor="let source of sources" [value]="source">{{ source }}</option>
+          </select>
+        </label>
+        <label class="grid gap-1.5">
+          <span class="label">Date applied</span>
+          <input [(ngModel)]="newApplication.appliedOn" name="appliedOn" type="date" class="input" />
+        </label>
+      </div>
+      <label class="grid gap-1.5">
+        <span class="label">Job link <span class="font-normal text-gray-400">(optional)</span></span>
+        <input [(ngModel)]="newApplication.url" name="url" type="url" placeholder="https://" class="input" />
+      </label>
+      <label class="grid gap-1.5">
+        <span class="label">Notes <span class="font-normal text-gray-400">(optional)</span></span>
+        <textarea [(ngModel)]="newApplication.notes" name="notes" rows="3" placeholder="Follow up next week..." class="input"></textarea>
+      </label>
+      <label class="grid gap-1.5">
+        <span class="label">Reminder <span class="font-normal text-gray-400">(optional)</span></span>
+        <input [(ngModel)]="newApplication.reminderAt" name="reminderAt" type="datetime-local" class="input" />
+      </label>
+      <p *ngIf="formError" class="text-sm text-red-600 bg-red-50 rounded-md p-3">{{ formError }}</p>
+      <div class="mt-3 flex justify-end gap-3">
+        <button type="button" (click)="closeForm()" class="btn btn-secondary">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save application</button>
+      </div>
     </form>
   </div>
 </div>

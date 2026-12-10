@@ -1,10 +1,20 @@
-<div class="job-discovery-container">
-  <header class="page-header">
+<div class="page-container">
+  <header class="section">
     <div class="header-content">
       <h1>Job Discovery</h1>
-      <p class="page-subtitle">Search and discover job opportunities tailored to your profile</p>
+      <p class="text-muted">Search and discover job opportunities tailored to your profile</p>
     </div>
     <div class="header-actions">
+      @if (syncStatus) {
+        <div class="sync-status" title="Last sync: {{ syncStatus.lastSyncTime }}">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M23 4v6h-6"/>
+            <path d="M1 20v-6h6"/>
+            <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>
+          </svg>
+          <span>Synced {{ syncStatus.lastSyncTimeAgo }} ({{ syncStatus.lastSyncJobCount }} jobs)</span>
+        </div>
+      }
       <button type="button" class="btn btn-secondary" (click)="toggleSavedSearches()" [class.active]="showSavedSearches">
         Saved Searches
       </button>
@@ -33,7 +43,7 @@
   }
 
   <!-- Search Bar -->
-  <section class="search-section" aria-labelledby="search-heading">
+  <section class="section" aria-labelledby="search-heading">
     <h2 id="search-heading" class="visually-hidden">Search Jobs</h2>
     <div class="search-bar">
       <label for="job-search" class="visually-hidden">Job title, keywords, or company</label>
@@ -46,14 +56,14 @@
           #searchInput
           type="search"
           id="job-search"
-          class="search-input"
+          class="input"
           placeholder="Job title, keywords, or company..."
           [value]="filters.query"
           (input)="onSearchChange($event)"
           aria-describedby="search-hint"
         >
       </div>
-      <div id="search-hint" class="search-hint">Press Enter to search</div>
+      <div id="search-hint" class="text-muted text-sm">Press Enter to search</div>
     </div>
 
     <!-- Quick Filters -->
@@ -63,7 +73,7 @@
         <input
           type="text"
           id="location-filter"
-          class="filter-input"
+          class="input"
           placeholder="Location (city, state, or 'Remote')"
           [value]="filters.location"
           (input)="onLocationChange($event)"
@@ -76,6 +86,15 @@
           (valueChange)="onFilterChange()"
           placeholder="Date posted"
           aria-label="Date posted filter">
+        </app-select-option>
+      </div>
+      <div class="filter-group">
+        <app-select-option
+          [options]="sourceOptions"
+          [(value)]="filters.source"
+          (valueChange)="onFilterChange()"
+          placeholder="Source"
+          aria-label="Job source filter">
         </app-select-option>
       </div>
       <div class="filter-group">
@@ -95,38 +114,43 @@
 
   <!-- Active Filters Tags -->
   @if (hasActiveFilters()) {
-    <div class="active-filters" role="region" aria-label="Active filters">
-      <div class="filter-tags">
-        @if (filters.query) {
-          <app-filter-tag [label]="'Keywords: ' + filters.query" (remove)="clearFilters()"></app-filter-tag>
-        }
-        @if (filters.location) {
-          <app-filter-tag [label]="'Location: ' + filters.location" (remove)="clearFilters()"></app-filter-tag>
-        }
-        @if (filters.remote !== undefined) {
-          <app-filter-tag [label]="filters.remote ? 'Remote only' : 'On-site only'" (remove)="clearFilters()"></app-filter-tag>
-        }
-        @for (level of filters.experienceLevel; track level) {
-          <app-filter-tag [label]="'Experience: ' + getExperienceLabel(level)" (remove)="removeExperienceLevel(level)"></app-filter-tag>
-        }
-        @for (type of filters.jobType; track type) {
-          <app-filter-tag [label]="'Type: ' + getJobTypeLabel(type)" (remove)="removeJobType(type)"></app-filter-tag>
-        }
-        @if (filters.salaryMin !== undefined || filters.salaryMax !== undefined) {
-          <app-filter-tag [label]="'Salary: ' + formatSalary(filters.salaryMin, filters.salaryMax)" (remove)="clearSalary()"></app-filter-tag>
-        }
-        <button type="button" class="clear-all-filters" (click)="clearFilters()">Clear all</button>
+    <div class="section">
+      <div class="active-filters" role="region" aria-label="Active filters">
+        <div class="filter-tags">
+          @if (filters.query) {
+            <app-filter-tag [label]="'Keywords: ' + filters.query" (remove)="clearFilters()"></app-filter-tag>
+          }
+          @if (filters.location) {
+            <app-filter-tag [label]="'Location: ' + filters.location" (remove)="clearFilters()"></app-filter-tag>
+          }
+          @if (filters.remote !== undefined) {
+            <app-filter-tag [label]="filters.remote ? 'Remote only' : 'On-site only'" (remove)="clearFilters()"></app-filter-tag>
+          }
+          @if (filters.source) {
+            <app-filter-tag [label]="'Source: ' + getSourceLabel(filters.source)" (remove)="clearFilters()"></app-filter-tag>
+          }
+          @for (level of filters.experienceLevel; track level) {
+            <app-filter-tag [label]="'Experience: ' + getExperienceLabel(level)" (remove)="removeExperienceLevel(level)"></app-filter-tag>
+          }
+          @for (type of filters.jobType; track type) {
+            <app-filter-tag [label]="'Type: ' + getJobTypeLabel(type)" (remove)="removeJobType(type)"></app-filter-tag>
+          }
+          @if (filters.salaryMin !== undefined || filters.salaryMax !== undefined) {
+            <app-filter-tag [label]="'Salary: ' + formatSalary(filters.salaryMin, filters.salaryMax)" (remove)="clearSalary()"></app-filter-tag>
+          }
+          <button type="button" class="btn btn-ghost btn-sm" (click)="clearFilters()">Clear all</button>
+        </div>
       </div>
     </div>
   }
 
   <!-- Advanced Filters -->
   @if (showAdvancedFilters) {
-    <section class="advanced-filters" aria-labelledby="advanced-filters-heading">
+    <section class="section card" aria-labelledby="advanced-filters-heading">
       <h3 id="advanced-filters-heading">Advanced Filters</h3>
       <div class="filter-grid">
         <div class="filter-group">
-          <label for="experience-filter">Experience Level</label>
+          <label class="label">Experience Level</label>
           <div class="checkbox-group">
             @for (level of experienceLevels; track level.value) {
               <label class="checkbox-label">
@@ -142,7 +166,7 @@
           </div>
         </div>
         <div class="filter-group">
-          <label for="job-type-filter">Job Type</label>
+          <label class="label">Job Type</label>
           <div class="checkbox-group">
             @for (type of jobTypes; track type.value) {
               <label class="checkbox-label">
@@ -158,11 +182,11 @@
           </div>
         </div>
         <div class="filter-group">
-          <label for="salary-min">Min Salary</label>
+          <label for="salary-min" class="label">Min Salary</label>
           <input
             type="number"
             id="salary-min"
-            class="filter-input"
+            class="input"
             placeholder="e.g., 80000"
             [value]="filters.salaryMin"
             (input)="onSalaryMinChange($event)"
@@ -171,11 +195,11 @@
           >
         </div>
         <div class="filter-group">
-          <label for="salary-max">Max Salary</label>
+          <label for="salary-max" class="label">Max Salary</label>
           <input
             type="number"
             id="salary-max"
-            class="filter-input"
+            class="input"
             placeholder="e.g., 150000"
             [value]="filters.salaryMax"
             (input)="onSalaryMaxChange($event)"
@@ -206,7 +230,7 @@
   }
 
   <!-- Results Section -->
-  <section class="results-section" aria-labelledby="results-heading">
+  <section class="section card" aria-labelledby="results-heading">
     <div class="results-header">
       <h2 id="results-heading">Search Results</h2>
       <div class="results-info">
@@ -237,7 +261,7 @@
     } @else {
       <div class="jobs-grid" role="list">
         @for (job of jobs; track trackById($index, job)) {
-          <article class="job-card" role="listitem">
+          <article class="card job-card" role="listitem">
             <div class="job-card-header">
               <div class="job-title-section">
                 <h3 class="job-title">{{ job.title }}</h3>
@@ -270,7 +294,7 @@
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
                 </svg>
-                <span>{{ job.source }}</span>
+                <span class="source-badge">{{ getSourceDisplay(job) }}</span>
               </div>
             </div>
 
@@ -280,10 +304,10 @@
 
             <div class="job-tags">
               @for (type of job.jobType; track type) {
-                <span class="tag tag-type">{{ getJobTypeLabel(type) }}</span>
+                <span class="badge">{{ getJobTypeLabel(type) }}</span>
               }
               @for (level of job.experienceLevel; track level) {
-                <span class="tag tag-level">{{ getExperienceLabel(level) }}</span>
+                <span class="badge badge-neutral">{{ getExperienceLabel(level) }}</span>
               }
             </div>
 
@@ -298,8 +322,8 @@
                 Details
               </button>
               @if (job.isDuplicate) {
-                <span class="duplicate-badge" title="Duplicate detected">
-                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <span class="badge badge-error">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                     <path d="M10 19h4"/>
                     <path d="M12 16v6"/>
                     <path d="M8 13h8a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2z"/>
@@ -353,7 +377,7 @@
   <!-- Job Detail Modal -->
   @if (showJobDetail && selectedJob) {
     <div class="modal-overlay" (click)="closeJobDetail()" role="dialog" aria-modal="true" aria-labelledby="job-detail-title">
-      <div class="modal-content" (click)="$event.stopPropagation()">
+      <div class="modal-content card" (click)="$event.stopPropagation()">
         <div class="modal-header">
           <h2 id="job-detail-title">{{ selectedJob.title }}</h2>
           <button type="button" class="modal-close" (click)="closeJobDetail()" aria-label="Close job details">×</button>
@@ -361,7 +385,7 @@
         <div class="modal-body">
           <div class="job-detail-header">
             <span class="job-detail-company">{{ selectedJob.company }}</span>
-            <span class="job-detail-source">{{ selectedJob.source }}</span>
+            <span class="job-detail-source source-badge">{{ getSourceDisplay(selectedJob) }}</span>
           </div>
           <div class="job-detail-meta">
             <div class="detail-meta-item">
@@ -387,10 +411,10 @@
           </div>
           <div class="job-detail-tags">
             @for (type of selectedJob.jobType; track type) {
-              <span class="tag tag-type">{{ getJobTypeLabel(type) }}</span>
+              <span class="badge">{{ getJobTypeLabel(type) }}</span>
             }
             @for (level of selectedJob.experienceLevel; track level) {
-              <span class="tag tag-level">{{ getExperienceLabel(level) }}</span>
+              <span class="badge badge-neutral">{{ getExperienceLabel(level) }}</span>
             }
           </div>
           <div class="job-detail-description">
