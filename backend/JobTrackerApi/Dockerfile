@@ -9,6 +9,7 @@ COPY SharedKernel/SharedKernel.csproj SharedKernel/
 COPY UserService/UserService.csproj UserService/
 COPY JobApplicationService/JobApplicationService.csproj JobApplicationService/
 COPY JobDiscoveryService/JobDiscoveryService.csproj JobDiscoveryService/
+COPY ApiGateway/ApiGateway.csproj ApiGateway/
 COPY JobTrackerApi/JobTrackerApi.csproj JobTrackerApi/
 
 # Restore dependencies
