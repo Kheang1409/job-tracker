@@ -3,6 +3,8 @@
 **/obj/
 **/TestResults/
 **/coverage/
+**/Tests/**/bin/
+**/Tests/**/obj/
 
 # IDE files
 **/.vs/
@@ -26,3 +28,41 @@
 # Operating-system files
 .DS_Store
 Thumbs.db
+
+# Node.js / npm
+node_modules/
+package-lock.json
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# Frontend build artifacts
+frontend/dist/
+frontend/.angular/
+frontend/coverage/
+frontend/.nyc_output/
+
+# Testing
+frontend/e2e/
+frontend/playwright-report/
+frontend/test-results/
+frontend/playwright.config.ts
+
+# Local config
+frontend/.npmrc
+
+# Generated scripts
+smoke-test.ps1
+test-runner.ps1
+
+# IDE / Editor
+.vscode/
+*.swp
+*.swo
+*~
+
+# OS
+Thumbs.db
+ehthumbs.db
+Desktop.ini

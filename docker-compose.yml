@@ -28,7 +28,7 @@ services:
     depends_on:
       mongodb:
         condition: service_healthy
-    entrypoint: ["/bin/sh", "-c", "sleep 5 && mongosh --host mongodb --eval 'rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]})'"]
+    entrypoint: ["/bin/sh", "-c", "sleep 5 && mongosh --host mongodb --eval 'try { rs.status() } catch(e) { rs.initiate({_id: \"rs0\", members: [{_id: 0, host: \"mongodb:27017\"}]}) }'"]
     networks: [job-tracker]
 
   zookeeper:
@@ -61,7 +61,7 @@ services:
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
     healthcheck:
-      test: ["CMD-SHELL", "/etc/confluent/docker/healthcheck"]
+      test: ["CMD-SHELL", "kafka-broker-api-versions --bootstrap-server localhost:9092"]
       interval: 10s
       timeout: 10s
       retries: 10
@@ -117,6 +117,8 @@ services:
         condition: service_healthy
       mongodb-init:
         condition: service_completed_successfully
+      kafka:
+        condition: service_healthy
     networks: [job-tracker]
 
   job-application-service:
@@ -151,11 +153,105 @@ services:
         condition: service_completed_successfully
     networks: [job-tracker]
 
+  job-discovery-service:
+    restart: unless-stopped
+    build:
+      context: ./backend
+      dockerfile: JobDiscoveryService/Dockerfile
+    environment:
+      ASPNETCORE_HTTP_PORTS: 8080
+      CONNECTION_STRINGS: ${CONNECTION_STRINGS:-mongodb://mongodb:27017/?replicaSet=rs0}
+      ConnectionStrings__Redis: "redis:6379"
+      MONGODB_DATABASE_NAME: ${JOB_DISCOVERY_MONGODB_DATABASE_NAME:-JobTrackerDiscoveryDb}
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set JWT_SECRET_KEY in .env}
+      JWT_ISSUER: ${JWT_ISSUER:-user-service}
+      JWT_AUDIENCE: ${JWT_AUDIENCE:-JobTracker}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
+      # Job Sync Configuration
+      JobSync__SyncIntervalMinutes: ${JOB_SYNC_INTERVAL_MINUTES:-15}
+      JobSync__JobExpirationWeeks: ${JOB_EXPIRATION_WEEKS:-4}
+      JobSync__EnabledSourcesString: ${JOB_SYNC_ENABLED_SOURCES:-adzuna,jooble,rss,html-scraper}
+      # Job Fetcher Configuration
+      JobFetcher__Sources__Adzuna__ApiKey: ${ADZUNA_API_KEY:-}
+      JobFetcher__Sources__Adzuna__AppId: ${ADZUNA_APP_ID:-}
+      JobFetcher__Sources__Jooble__ApiKey: ${JOOBLE_API_KEY:-}
+      # RSS Feed Sources (working feeds as of 2024)
+      JobSources__Rss__FeedUrls__0__Name: "weworkremotely"
+      JobSources__Rss__FeedUrls__0__Url: "https://weworkremotely.com/categories/remote-programming-jobs.rss"
+      JobSources__Rss__FeedUrls__0__DefaultCompany: "WeWorkRemotely"
+      JobSources__Rss__FeedUrls__0__DefaultLocation: "Remote"
+      JobSources__Rss__FeedUrls__1__Name: "remotive"
+      JobSources__Rss__FeedUrls__1__Url: "https://remotive.io/remote-jobs/feed"
+      JobSources__Rss__FeedUrls__1__DefaultCompany: "Remotive"
+      JobSources__Rss__FeedUrls__1__DefaultLocation: "Remote"
+      JobSources__Rss__FeedUrls__2__Name: "ycombinator"
+      JobSources__Rss__FeedUrls__2__Url: "https://news.ycombinator.com/rss"
+      JobSources__Rss__FeedUrls__2__DefaultCompany: "Y Combinator"
+      JobSources__Rss__FeedUrls__2__DefaultLocation: "Remote"
+      # HTML Scraper Sources (configure for job boards without APIs)
+      JobSources__HtmlScraper__Sources__0__Name: "indeed"
+      JobSources__HtmlScraper__Sources__0__BaseUrl: "https://www.indeed.com"
+      JobSources__HtmlScraper__Sources__0__SearchUrlTemplate: "https://www.indeed.com/jobs?q={query}&l={location}&start={page}"
+      JobSources__HtmlScraper__Sources__0__JobListingXPath: "//div[@data-jk]"
+      JobSources__HtmlScraper__Sources__0__TitleXPath: ".//h2[@class='jobTitle']/a/span"
+      JobSources__HtmlScraper__Sources__0__CompanyXPath: ".//span[@data-testid='company-name']"
+      JobSources__HtmlScraper__Sources__0__LocationXPath: ".//div[@data-testid='text-location']"
+      JobSources__HtmlScraper__Sources__0__LinkXPath: ".//h2[@class='jobTitle']/a"
+      JobSources__HtmlScraper__Sources__0__DescriptionXPath: ".//div[@class='job-snippet']"
+      JobSources__HtmlScraper__Sources__0__DateXPath: ".//span[@data-testid='job-age']"
+      JobSources__HtmlScraper__Sources__0__SalaryXPath: ".//div[@data-testid='salary']"
+      JobSources__HtmlScraper__Sources__0__MaxJobsPerPage: 20
+      JobSources__HtmlScraper__Sources__0__DelayMs: 3000
+      JobSources__HtmlScraper__Sources__0__Enabled: false
+      JobSources__HtmlScraper__Sources__1__Name: "wellfound"
+      JobSources__HtmlScraper__Sources__1__BaseUrl: "https://wellfound.com"
+      JobSources__HtmlScraper__Sources__1__SearchUrlTemplate: "https://wellfound.com/role/{query}/{location}"
+      JobSources__HtmlScraper__Sources__1__JobListingXPath: "//div[contains(@class, 'job-listing')]"
+      JobSources__HtmlScraper__Sources__1__TitleXPath: ".//h2[contains(@class, 'title')]"
+      JobSources__HtmlScraper__Sources__1__CompanyXPath: ".//span[contains(@class, 'company')]"
+      JobSources__HtmlScraper__Sources__1__LocationXPath: ".//span[contains(@class, 'location')]"
+      JobSources__HtmlScraper__Sources__1__LinkXPath: ".//a[contains(@class, 'job-link')]"
+      JobSources__HtmlScraper__Sources__1__DescriptionXPath: ".//div[contains(@class, 'description')]"
+      JobSources__HtmlScraper__Sources__1__MaxJobsPerPage: 20
+      JobSources__HtmlScraper__Sources__1__DelayMs: 5000
+      JobSources__HtmlScraper__Sources__1__Enabled: false
+      JobSources__HtmlScraper__Sources__2__Name: "glassdoor"
+      JobSources__HtmlScraper__Sources__2__BaseUrl: "https://www.glassdoor.com"
+      JobSources__HtmlScraper__Sources__2__SearchUrlTemplate: "https://www.glassdoor.com/Job/jobs.htm?sc.keyword={query}&locT=C&locId={location}"
+      JobSources__HtmlScraper__Sources__2__JobListingXPath: "//li[@data-test='jobListing']"
+      JobSources__HtmlScraper__Sources__2__TitleXPath: ".//a[@data-test='job-title']"
+      JobSources__HtmlScraper__Sources__2__CompanyXPath: ".//a[@data-test='employer-name']"
+      JobSources__HtmlScraper__Sources__2__LocationXPath: ".//span[@data-test='job-location']"
+      JobSources__HtmlScraper__Sources__2__LinkXPath: ".//a[@data-test='job-title']"
+      JobSources__HtmlScraper__Sources__2__DescriptionXPath: ".//div[@data-test='job-description']"
+      JobSources__HtmlScraper__Sources__2__MaxJobsPerPage: 20
+      JobSources__HtmlScraper__Sources__2__DelayMs: 5000
+      JobSources__HtmlScraper__Sources__2__Enabled: false
+      # Caching
+      Caching__UseRedis: "true"
+      Caching__InstanceName: "JobTracker:JobDiscoveryService:"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health/ready"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+    depends_on:
+      redis:
+        condition: service_healthy
+      mongodb:
+        condition: service_healthy
+      mongodb-init:
+        condition: service_completed_successfully
+    networks: [job-tracker]
+
   api-gateway:
     restart: unless-stopped
     build:
       context: ./backend
       dockerfile: ApiGateway/Dockerfile
+    ports:
+      - "8080:8080"
     healthcheck:
       test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
       interval: 10s
@@ -166,6 +262,8 @@ services:
       user-service:
         condition: service_healthy
       job-application-service:
+        condition: service_healthy
+      job-discovery-service:
         condition: service_healthy
     networks: [job-tracker]
 
@@ -186,6 +284,12 @@ services:
       FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:4200}
     volumes:
       - ./certs/ca.pem:/run/secrets/ca.pem:ro
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
     depends_on:
       kafka:
         condition: service_healthy
