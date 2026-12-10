@@ -1,0 +1,272 @@
+name: CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+
+env:
+  DOTNET_VERSION: '10.0.x'
+  NODE_VERSION: '22.x'
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    services:
+      mongodb:
+        image: mongo:7
+        ports: 27017:27017
+        options: --health-cmd="mongosh --eval 'db.adminCommand(\"ping\")'" --health-interval=10s --health-timeout=5s --health-retries=5
+      redis:
+        image: redis:7-alpine
+        ports: 6379:6379
+        options: --health-cmd="redis-cli ping" --health-interval=10s --health-timeout=5s --health-retries=5
+      zookeeper:
+        image: confluentinc/cp-zookeeper:7.5.0
+        ports: 2181:2181
+        env:
+          ZOOKEEPER_CLIENT_PORT: 2181
+          ZOOKEEPER_TICK_TIME: 2000
+        options: --health-cmd="nc -z localhost 2181" --health-interval=10s --health-timeout=5s --health-retries=5
+      kafka:
+        image: confluentinc/cp-kafka:7.5.0
+        ports: 9092:9092
+        env:
+          KAFKA_BROKER_ID: 1
+          KAFKA_ZOOKEEPER_CONNECT: zookeeper:2181
+          KAFKA_ADVERTISED_LISTENERS: PLAINTEXT://kafka:9092
+          KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+          KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+          KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+          KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+          KAFKA_AUTO_CREATE_TOPICS_ENABLE: "true"
+        options: --health-cmd="/etc/confluent/docker/healthcheck" --health-interval=10s --health-timeout=10s --health-retries=10
+        depends_on:
+          zookeeper:
+            condition: service_healthy
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: ${{ env.DOTNET_VERSION }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Restore .NET dependencies
+        run: dotnet restore ./backend
+        working-directory: ${{ github.workspace }}
+
+      - name: Build Backend
+        run: dotnet build ./backend --no-restore --configuration Release
+        working-directory: ${{ github.workspace }}
+
+      - name: Run Backend Unit Tests
+        run: dotnet test ./backend --no-build --configuration Release --filter "FullyQualifiedName!~IntegrationTests" --logger "trx;LogFileName=unit-tests.trx"
+        working-directory: ${{ github.workspace }}
+        env:
+          CONNECTION_STRINGS: mongodb://localhost:27017/?replicaSet=rs0
+          ConnectionStrings__Redis: localhost:6379
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+          KAFKA_SECURITY_PROTOCOL: Plaintext
+          JWT_SECRET_KEY: TestSecretKeyForCIOnly123456789012345678901234567890
+          JWT_ISSUER: test-user-service
+          JWT_AUDIENCE: JobTrackerTest
+          OUTBOX_ENCRYPTION_KEY: TestEncryptionKeyForCIOnly123456789012345678901234567890
+          FRONTEND_ORIGIN: http://localhost:4200
+
+      - name: Run Backend Integration Tests
+        run: dotnet test ./backend --no-build --configuration Release --filter "FullyQualifiedName~IntegrationTests" --logger "trx;LogFileName=integration-tests.trx"
+        working-directory: ${{ github.workspace }}
+        env:
+          CONNECTION_STRINGS: mongodb://localhost:27017/?replicaSet=rs0
+          ConnectionStrings__Redis: localhost:6379
+          KAFKA_BOOTSTRAP_SERVERS: localhost:9092
+          KAFKA_SECURITY_PROTOCOL: Plaintext
+          JWT_SECRET_KEY: TestSecretKeyForCIOnly123456789012345678901234567890
+          JWT_ISSUER: test-user-service
+          JWT_AUDIENCE: JobTrackerTest
+          OUTBOX_ENCRYPTION_KEY: TestEncryptionKeyForCIOnly123456789012345678901234567890
+          FRONTEND_ORIGIN: http://localhost:4200
+          SMTP_SERVER: localhost
+          SMTP_PORT: 25
+          SMTP_SENDER_EMAIL: test@example.com
+          SMTP_SENDER_PASSWORD: test
+
+      - name: Upload Backend Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-test-results
+          path: |
+            backend/**/TestResults/*.trx
+            backend/**/coverage.cobertura.xml
+
+  frontend-tests:
+    name: Frontend Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install Frontend Dependencies
+        run: npm ci
+        working-directory: ${{ github.workspace }}/frontend
+
+      - name: Run Frontend Unit Tests
+        run: npm run test:ci
+        working-directory: ${{ github.workspace }}/frontend
+
+      - name: Install Playwright
+        run: npx playwright install --with-deps chromium
+        working-directory: ${{ github.workspace }}/frontend
+
+      - name: Build Frontend
+        run: npm run build
+        working-directory: ${{ github.workspace }}/frontend
+
+      - name: Start Frontend Preview Server
+        run: npx http-server dist/angular-app/browser -p 4200 -s &
+        working-directory: ${{ github.workspace }}/frontend
+
+      - name: Wait for Frontend
+        run: sleep 10 && curl -f http://localhost:4200
+
+      - name: Run Frontend E2E Tests
+        run: npm run e2e:ci
+        working-directory: ${{ github.workspace }}/frontend
+        env:
+          E2E_BASE_URL: http://localhost:4200
+          E2E_API_URL: http://localhost:8080
+
+      - name: Upload Frontend Test Results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: frontend-test-results
+          path: |
+            frontend/playwright-report/
+            frontend/coverage/
+
+  docker-build:
+    name: Docker Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    needs: [backend-tests, frontend-tests]
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build all Docker images
+        run: |
+          docker compose -f docker-compose.yml build
+        env:
+          JWT_SECRET_KEY: TestSecretKeyForCIOnly123456789012345678901234567890
+          OUTBOX_ENCRYPTION_KEY: TestEncryptionKeyForCIOnly123456789012345678901234567890
+          SMTP_SERVER: smtp.example.com
+          SMTP_PORT: 465
+          SMTP_SENDER_EMAIL: test@example.com
+          SMTP_SENDER_PASSWORD: test
+
+      - name: Test Docker Compose Startup
+        run: |
+          docker compose -f docker-compose.yml up -d
+          sleep 30
+          docker compose -f docker-compose.yml ps
+        env:
+          JWT_SECRET_KEY: TestSecretKeyForCIOnly123456789012345678901234567890
+          OUTBOX_ENCRYPTION_KEY: TestEncryptionKeyForCIOnly123456789012345678901234567890
+          SMTP_SERVER: smtp.example.com
+          SMTP_PORT: 465
+          SMTP_SENDER_EMAIL: test@example.com
+          SMTP_SENDER_PASSWORD: test
+          CONNECTION_STRINGS: mongodb://mongodb:27017/?replicaSet=rs0
+          KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+          KAFKA_SECURITY_PROTOCOL: Plaintext
+
+      - name: Run Smoke Tests in Docker
+        run: |
+          docker compose -f docker-compose.yml exec -T frontend wget -q -O - http://localhost:80 > /dev/null
+          docker compose -f docker-compose.yml exec -T api-gateway wget -q -O - http://localhost:8080/health > /dev/null
+        env:
+          JWT_SECRET_KEY: TestSecretKeyForCIOnly123456789012345678901234567890
+          OUTBOX_ENCRYPTION_KEY: TestEncryptionKeyForCIOnly123456789012345678901234567890
+          SMTP_SERVER: smtp.example.com
+          SMTP_PORT: 465
+          SMTP_SENDER_EMAIL: test@example.com
+          SMTP_SENDER_PASSWORD: test
+          CONNECTION_STRINGS: mongodb://mongodb:27017/?replicaSet=rs0
+          KAFKA_BOOTSTRAP_SERVERS: kafka:9092
+          KAFKA_SECURITY_PROTOCOL: Plaintext
+
+      - name: Cleanup
+        if: always()
+        run: docker compose -f docker-compose.yml down -v
+
+  security-scan:
+    name: Security Scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          scan-ref: '.'
+          format: 'sarif'
+          output: 'trivy-results.sarif'
+
+      - name: Upload Trivy results to GitHub Security
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: 'trivy-results.sarif'
+
+  summary:
+    name: CI Summary
+    runs-on: ubuntu-latest
+    needs: [backend-tests, frontend-tests, docker-build, security-scan]
+    if: always()
+    steps:
+      - name: Check job statuses
+        run: |
+          echo "Backend Tests: ${{ needs.backend-tests.result }}"
+          echo "Frontend Tests: ${{ needs.frontend-tests.result }}"
+          echo "Docker Build: ${{ needs.docker-build.result }}"
+          echo "Security Scan: ${{ needs.security-scan.result }}"
+
+      - name: Fail if any job failed
+        if: |
+          needs.backend-tests.result != 'success' ||
+          needs.frontend-tests.result != 'success' ||
+          needs.docker-build.result != 'success' ||
+          needs.security-scan.result != 'success'
+        run: exit 1
