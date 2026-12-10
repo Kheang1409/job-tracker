@@ -47,17 +47,16 @@
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: #2563eb;
   color: white;
 }
 
 .btn-primary:hover:not(:disabled) {
-  background: #2563eb;
-  transform: translateY(-1px);
+  background: #1d4ed8;
 }
 
 .btn-secondary {
@@ -72,7 +71,7 @@
 
 .btn-danger {
   background: #fef2f2;
-  color: #ef4444;
+  color: #dc2626;
   border: 1px solid #fecaca;
 }
 
@@ -106,8 +105,8 @@
   justify-content: space-between;
   align-items: center;
   padding: 12px 16px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
   border-radius: 8px;
   margin-bottom: 16px;
   gap: 16px;
@@ -116,7 +115,7 @@
 
 .bulk-info {
   font-weight: 500;
-  color: #1e40af;
+  color: #374151;
 }
 
 .bulk-actions {
@@ -221,15 +220,15 @@
 .filters-section {
   background: white;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 20px;
   margin-bottom: 24px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .filters-section.has-active {
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .filters-row {
@@ -282,8 +281,8 @@
 
 .form-input:focus, .form-select:focus {
   outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
 }
 
 .form-input::placeholder {
@@ -322,17 +321,17 @@
   align-items: center;
   gap: 6px;
   padding: 4px 10px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 9999px;
+  background: #f3f4f6;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
   font-size: 12px;
-  color: #1e40af;
+  color: #374151;
   cursor: pointer;
   transition: background-color 0.15s ease;
 }
 
 .filter-tag:hover {
-  background: #dbeafe;
+  background: #e5e7eb;
 }
 
 .filter-tag svg {
@@ -343,7 +342,7 @@
 .table-section {
   background: white;
   border: 1px solid #e5e7eb;
-  border-radius: 12px;
+  border-radius: 8px;
   overflow: hidden;
 }
 
@@ -361,7 +360,7 @@
   width: 40px;
   height: 40px;
   border: 3px solid #e5e7eb;
-  border-top-color: #3b82f6;
+  border-top-color: #2563eb;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -434,7 +433,7 @@
 }
 
 .applications-table tbody tr.selected {
-  background: #eff6ff;
+  background: #f3f4f6;
 }
 
 .applications-table tbody tr:last-child td {
@@ -449,7 +448,7 @@
 .checkbox-col input[type="checkbox"] {
   width: 18px;
   height: 18px;
-  accent-color: #3b82f6;
+  accent-color: #2563eb;
   cursor: pointer;
 }
 
@@ -474,14 +473,14 @@
 }
 
 .company-url:hover {
-  color: #3b82f6;
+  color: #2563eb;
 }
 
 .status-badge {
   display: inline-flex;
   align-items: center;
   padding: 4px 10px;
-  border-radius: 9999px;
+  border-radius: 8px;
   font-size: 12px;
   font-weight: 500;
 }
@@ -534,12 +533,12 @@
 
 .action-btn:hover {
   background: #f3f4f6;
-  color: #3b82f6;
+  color: #2563eb;
 }
 
 .action-btn.danger:hover {
   background: #fef2f2;
-  color: #ef4444;
+  color: #dc2626;
 }
 
 /* Pagination */
@@ -576,14 +575,14 @@
 }
 
 .page-btn.active {
-  background: #3b82f6;
-  border-color: #3b82f6;
-  color: white;
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white.
 }
 
 .page-btn:disabled {
   opacity: 0.5;
-  cursor: not-allowed;
+  cursor: not-allowed.
 }
 
 .page-ellipsis {
@@ -592,7 +591,7 @@
   justify-content: center;
   min-width: 40px;
   height: 40px;
-  color: #9ca3af;
+  color: #9ca3af.
 }
 
 .page-size-selector {
@@ -600,9 +599,9 @@
   align-items: center;
   justify-content: space-between;
   padding: 16px;
-  border-top: 1px solid #f3f4f6;
+  border-top: 1px solid #f3f4f6.
   flex-wrap: wrap;
-  gap: 12px;
+  gap: 12px.
 }
 
 .form-select-sm {
@@ -610,111 +609,126 @@
   border: 1px solid #d1d5db;
   border-radius: 8px;
   font-size: 13px;
-  color: #374151;
-  background: white;
-  cursor: pointer;
+  color: #374151.
+  background: white.
+  cursor: pointer.
 }
 
 .form-select-sm:focus {
-  outline: none;
-  border-color: #3b82f6;
-  box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+  outline: none.
+  border-color: #2563eb.
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1).
 }
 
 .pagination-info {
-  font-size: 13px;
-  color: #6b7280;
+  font-size: 13px.
+  color: #6b7280.
 }
 
 /* Responsive */
 @media (max-width: 1024px) {
   .job-applications-page {
-    padding: 16px;
+    padding: 16px.
   }
 
   .filters-row {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column.
+    align-items: stretch.
   }
 
   .filter-group {
-    min-width: 100%;
-    flex: none;
+    min-width: 100%.
+    flex: none.
   }
 
   .actions-col {
-    width: 100px;
+    width: 100px.
   }
 }
 
 @media (max-width: 768px) {
   .page-header {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column.
+    align-items: stretch.
   }
 
   .btn-primary {
-    width: 100%;
+    width: 100%.
   }
 
   .bulk-action-bar {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column.
+    align-items: stretch.
   }
 
   .bulk-actions {
-    justify-content: space-between;
+    justify-content: space-between.
   }
 
   .applications-table th:nth-child(2),
   .applications-table td:nth-child(2),
   .applications-table th:nth-child(6),
   .applications-table td:nth-child(6) {
-    display: none;
+    display: none.
   }
 
   .pagination {
-    gap: 2px;
+    gap: 2px.
   }
 
   .page-btn {
-    min-width: 36px;
-    height: 36px;
-    padding: 0 8px;
-    font-size: 13px;
+    min-width: 36px.
+    height: 36px.
+    padding: 0 8px.
+    font-size: 13px.
+  }
+}
+
+@media (max-width: 480px) {
+  .active-filters {
+    justify-content: flex-start.
+  }
+
+  .action-menu {
+    gap: 2px.
+  }
+
+  .action-btn {
+    width: 32px.
+    height: 32px.
   }
 }
 
 /* Export Dropdown */
 .export-dropdown {
-  position: relative;
+  position: relative.
 }
 
 .export-dropdown-menu {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  min-width: 180px;
-  background: white;
-  border: 1px solid #e5e7eb;
-  border-radius: 8px;
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-  z-index: 100;
-  margin-top: 4px;
-  overflow: hidden;
+  position: absolute.
+  top: 100%.
+  right: 0.
+  min-width: 180px.
+  background: white.
+  border: 1px solid #e5e7eb.
+  border-radius: 8px.
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1).
+  z-index: 100.
+  margin-top: 4px.
+  overflow: hidden.
 }
 
 @media (max-width: 480px) {
   .active-filters {
-    justify-content: flex-start;
+    justify-content: flex-start.
   }
 
   .action-menu {
-    gap: 2px;
+    gap: 2px.
   }
 
   .action-btn {
-    width: 32px;
-    height: 32px;
+    width: 32px.
+    height: 32px.
   }
 }

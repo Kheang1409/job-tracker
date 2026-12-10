@@ -40,17 +40,16 @@
   text-decoration: none;
   border: none;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
 }
 
 .btn-primary {
-  background: #3b82f6;
+  background: #2563eb;
   color: white;
 }
 
 .btn-primary:hover {
-  background: #2563eb;
-  transform: translateY(-1px);
+  background: #1d4ed8;
 }
 
 .btn-secondary {
@@ -76,7 +75,7 @@
   width: 40px;
   height: 40px;
   border: 3px solid #e5e7eb;
-  border-top-color: #3b82f6;
+  border-top-color: #2563eb;
   border-radius: 50%;
   animation: spin 1s linear infinite;
 }
@@ -94,7 +93,7 @@
   padding: 60px 20px;
   gap: 16px;
   text-align: center;
-  color: #ef4444;
+  color: #dc2626;
 }
 
 /* Stats Grid */
@@ -107,30 +106,28 @@
 
 .stat-card {
   background: white;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 20px;
   display: flex;
   align-items: flex-start;
   gap: 16px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
   border: 1px solid #e5e7eb;
-  transition: box-shadow 0.2s ease, transform 0.2s ease;
 }
 
 .stat-card:hover {
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1), 0 2px 4px rgba(0, 0, 0, 0.06);
-  transform: translateY(-2px);
 }
 
 .stat-icon {
   width: 48px;
   height: 48px;
-  border-radius: 10px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: #eff6ff;
-  color: #3b82f6;
+  background: #f3f4f6;
+  color: #2563eb;
   flex-shrink: 0;
 }
 
@@ -182,7 +179,7 @@
 
 .chart-card {
   background: white;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
   border: 1px solid #e5e7eb;
@@ -293,7 +290,7 @@
 
 .bar {
   flex: 1;
-  background: linear-gradient(180deg, #3b82f6 0%, #1d4ed8 100%);
+  background: #2563eb;
   border-radius: 4px 4px 0 0;
   position: relative;
   display: flex;
@@ -332,7 +329,7 @@
 /* Recent Applications Section */
 .recent-section {
   background: white;
-  border-radius: 12px;
+  border-radius: 8px;
   padding: 24px;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0, 0, 0, 0.06);
   border: 1px solid #e5e7eb;
@@ -349,158 +346,158 @@
   font-size: 18px;
   font-weight: 600;
   color: #111827;
-  margin: 0;
+  margin: 0.
 }
 
 .view-all {
-  font-size: 14px;
-  color: #3b82f6;
-  text-decoration: none;
-  font-weight: 500;
+  font-size: 14px.
+  color: #2563eb.
+  text-decoration: none.
+  font-weight: 500.
 }
 
 .view-all:hover {
-  text-decoration: underline;
+  text-decoration: underline.
 }
 
 /* Empty State */
 .empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 60px 20px;
-  text-align: center;
-  gap: 16px;
-  color: #6b7280;
+  display: flex.
+  flex-direction: column.
+  align-items: center.
+  justify-content: center.
+  padding: 60px 20px.
+  text-align: center.
+  gap: 16px.
+  color: #6b7280.
 }
 
 .empty-state svg {
-  color: #d1d5db;
+  color: #d1d5db.
 }
 
 .empty-state p {
-  margin: 0;
-  font-size: 16px;
+  margin: 0.
+  font-size: 16px.
 }
 
 /* Applications Table */
 .applications-table-container {
-  overflow-x: auto;
+  overflow-x: auto.
 }
 
 .applications-table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 14px;
+  width: 100%.
+  border-collapse: collapse.
+  font-size: 14px.
 }
 
 .applications-table th,
 .applications-table td {
-  padding: 12px 16px;
-  text-align: left;
-  border-bottom: 1px solid #f3f4f6;
+  padding: 12px 16px.
+  text-align: left.
+  border-bottom: 1px solid #f3f4f6.
 }
 
 .applications-table th {
-  font-weight: 600;
-  color: #6b7280;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  background: #fafafa;
+  font-weight: 600.
+  color: #6b7280.
+  font-size: 12px.
+  text-transform: uppercase.
+  letter-spacing: 0.05em.
+  background: #fafafa.
 }
 
 .applications-table tbody tr {
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease.
 }
 
 .applications-table tbody tr:hover {
-  background: #fafafa;
+  background: #fafafa.
 }
 
 .applications-table tbody tr:last-child td {
-  border-bottom: none;
+  border-bottom: none.
 }
 
 .status-badge {
-  display: inline-flex;
-  align-items: center;
-  padding: 4px 10px;
-  border-radius: 9999px;
-  font-size: 12px;
-  font-weight: 500;
+  display: inline-flex.
+  align-items: center.
+  padding: 4px 10px.
+  border-radius: 8px.
+  font-size: 12px.
+  font-weight: 500.
 }
 
 .action-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  color: #6b7280;
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  transition: all 0.15s ease;
+  display: flex.
+  align-items: center.
+  justify-content: center.
+  width: 32px.
+  height: 32px.
+  border-radius: 8px.
+  color: #6b7280.
+  background: transparent.
+  border: none.
+  cursor: pointer.
+  transition: all 0.15s ease.
 }
 
 .action-btn:hover {
-  background: #f3f4f6;
-  color: #3b82f6;
+  background: #f3f4f6.
+  color: #2563eb.
 }
 
 .format-date {
-  color: #6b7280;
+  color: #6b7280.
 }
 
 /* Responsive */
 @media (max-width: 768px) {
   .dashboard {
-    padding: 16px;
+    padding: 16px.
   }
 
   .dashboard-header {
-    flex-direction: column;
-    align-items: stretch;
+    flex-direction: column.
+    align-items: stretch.
   }
 
   .btn-primary {
-    width: 100%;
+    width: 100%.
   }
 
   .stats-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr.
   }
 
   .charts-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr.
   }
 
   .chart-card {
-    padding: 16px;
+    padding: 16px.
   }
 
   .donut-chart {
-    width: 160px;
-    height: 160px;
+    width: 160px.
+    height: 160px.
   }
 
   .applications-table th,
   .applications-table td {
-    padding: 10px 12px;
+    padding: 10px 12px.
   }
 }
 
 @media (max-width: 480px) {
   .chart-legend {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 8px;
+    flex-direction: column.
+    align-items: flex-start.
+    gap: 8px.
   }
 
   .bar-chart-bars {
-    gap: 8px;
+    gap: 8px.
   }
 }

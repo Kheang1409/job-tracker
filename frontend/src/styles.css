@@ -4,26 +4,105 @@
 
 @layer base {
   :root {
-    --brand-900: 15 23 42;
-    --brand-700: 30 41 59;
-    --accent-600: 79 70 229;
-    --accent-500: 99 102 241;
-    --surface: 247 248 252;
+    /* Colors */
+    --color-bg: 250 250 250;
+    --color-text: 17 24 39;
+    --color-text-muted: 107 114 128;
+    --color-border: 229 231 235;
+    --color-accent: 37 99 235;
+    --color-accent-hover: 29 78 216;
+    --color-success: 16 185 129;
+    --color-warning: 245 158 11;
+    --color-error: 239 68 68;
+    --color-surface: 255 255 255;
+
+    /* Semantic color variants */
+    --color-primary: 37 99 235;
+    --color-primary-hover: 29 78 216;
+    --color-primary-bg: 239 246 255;
+    --color-primary-border: 191 219 254;
+    --color-success-bg: 240 253 244;
+    --color-success-border: 167 243 208;
+    --color-warning-bg: 255 251 235;
+    --color-warning-border: 254 243 199;
+    --color-error-bg: 254 242 242;
+    --color-error-border: 254 202 202;
+    --color-gray-100: 243 244 246;
+    --color-gray-200: 229 231 235;
+    --color-gray-300: 209 213 219;
+
+    /* Spacing */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+
+    /* Typography */
+    --text-xs: 0.75rem;
+    --text-sm: 0.875rem;
+    --text-base: 1rem;
+    --text-lg: 1.125rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+
+    /* Border Radius */
+    --radius-sm: 4px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-full: 9999px;
+
+    /* Shadows */
+    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+    --shadow-xl: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+
+    /* Transitions */
+    --transition-fast: 150ms ease;
+    --transition-normal: 250ms ease;
   }
 
   html {
     color-scheme: light;
-    scroll-behavior: smooth;
   }
 
   body {
-    @apply m-0 bg-[#f7f8fc] text-slate-900 antialiased;
+    @apply m-0 antialiased;
+    background-color: rgb(var(--color-bg));
+    color: rgb(var(--color-text));
     font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    line-height: 1.6;
   }
 
   button, a, input, select, textarea {
-    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2;
   }
+
+  button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    --tw-ring-color: rgb(var(--color-accent));
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-weight: 600;
+    line-height: 1.2;
+    color: rgb(var(--color-text));
+  }
+
+  h1 { font-size: 2.25rem; }
+  h2 { font-size: 1.875rem; }
+  h3 { font-size: 1.5rem; }
+  h4 { font-size: 1.25rem; }
+
+  p { margin: 0 0 1rem; }
+
+  a { color: rgb(var(--color-accent)); text-decoration: none; }
+  a:hover { text-decoration: underline; }
 }
 
 @layer components {
@@ -31,35 +110,118 @@
     @apply mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8;
   }
 
-  .surface-card {
-    @apply rounded-2xl border border-slate-200/70 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.04)];
+  .section {
+    @apply py-12 sm:py-16 lg:py-20;
   }
 
-  .eyebrow {
-    @apply text-[11px] font-bold uppercase tracking-[0.2em] text-indigo-600;
+  .card {
+    @apply bg-white border border-gray-200 rounded-md p-6;
   }
 
-  .form-label {
-    @apply block text-sm font-semibold text-slate-700;
+  .card-compact {
+    @apply bg-white border border-gray-200 rounded-md p-4;
   }
 
-  .form-input {
-    @apply mt-2 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm text-slate-900 shadow-sm transition placeholder:text-slate-400 hover:border-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20;
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2.5 text-sm font-medium transition-colors;
   }
 
-  .form-hint {
-    @apply mt-1.5 text-xs text-slate-500;
+  .btn-primary {
+    @apply bg-blue-600 text-white hover:bg-blue-700;
   }
 
-  .form-error {
-    @apply mt-1.5 text-sm text-rose-600;
+  .btn-secondary {
+    @apply bg-gray-100 text-gray-700 border border-gray-300 hover:bg-gray-200;
   }
 
-  .form-button-primary {
-    @apply inline-flex min-h-10 items-center justify-center rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 focus-visible:ring-indigo-500 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-500 disabled:shadow-none;
+  .btn-ghost {
+    @apply bg-transparent text-gray-600 hover:bg-gray-100;
   }
 
-  .form-button-secondary {
-    @apply inline-flex min-h-10 items-center justify-center rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:ring-indigo-500;
+  .btn-danger {
+    @apply bg-red-50 text-red-600 border border-red-200 hover:bg-red-100;
+  }
+
+  .btn-sm {
+    @apply px-3 py-1.5 text-xs;
+  }
+
+  .input {
+    @apply w-full rounded-md border border-gray-300 bg-white px-3 py-2.5 text-sm text-gray-900 placeholder:text-gray-400 transition-colors hover:border-gray-400 focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20;
+  }
+
+  .label {
+    @apply block text-sm font-medium text-gray-700 mb-1.5;
+  }
+
+  .badge {
+    @apply inline-flex items-center rounded-md px-2.5 py-0.5 text-xs font-medium;
+  }
+
+  .badge-neutral {
+    @apply bg-gray-100 text-gray-700;
+  }
+
+  .badge-success {
+    @apply bg-green-50 text-green-700;
+  }
+
+  .badge-warning {
+    @apply bg-amber-50 text-amber-700;
+  }
+
+  .badge-error {
+    @apply bg-red-50 text-red-700;
+  }
+
+  .badge-info {
+    @apply bg-blue-50 text-blue-700;
+  }
+
+  .table-container {
+    @apply overflow-x-auto;
+  }
+
+  .table {
+    @apply w-full border-collapse text-sm;
+  }
+
+  .table th,
+  .table td {
+    @apply px-4 py-3 text-left border-b border-gray-100;
+  }
+
+  .table th {
+    @apply font-medium text-gray-500 text-xs uppercase tracking-wider bg-gray-50;
+  }
+
+  .table tbody tr:hover {
+    @apply bg-gray-50;
+  }
+
+  .empty-state {
+    @apply flex flex-col items-center justify-center py-16 text-center text-gray-500 gap-4;
+  }
+
+  .empty-state svg {
+    @apply text-gray-300;
+  }
+
+  .spinner {
+    @apply w-8 h-8 border-2 border-gray-200 border-t-blue-600 rounded-full animate-spin;
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .animate-spin {
+    animation: spin 1s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
   }
 }
